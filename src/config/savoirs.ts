@@ -99,8 +99,8 @@ export const ACTIVITES: Activite[] = [
       {
         code: 'S12', titre: 'Technologies et programmation Web', valide: true,
         detail: 'HTML/CSS, langages client et serveur, CMS, référencement.',
-        preuve: 'Bases de HTML et de CSS apprises en cours ; première version de mon portfolio commencée avec WordPress, puis abandonnée au profit d’un site statique publié sur GitHub Pages. À approfondir : langages côté serveur, requêtage de données, référencement.',
-        fiches: ['portfolio-github-pages'],
+        preuve: 'Siesta Bar réunit trois pages HTML et CSS, un jeu JavaScript et un travail de référencement. Le projet WordPress décrit la relecture des articles avant publication.',
+        fiches: ['portfolio-github-pages', 'siesta-bar', 'habilitations-wordpress'],
       },
       {
         code: 'S13', titre: 'Cadre économique et juridique du Web', valide: false,

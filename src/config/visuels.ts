@@ -3,11 +3,17 @@
  * Une fiche absente de la liste reçoit l'icône par défaut.
  */
 import {
-  Award, Flag, Globe, HardDrive, Landmark, LifeBuoy, Network, ScrollText, SquareTerminal, Target, Waypoints,
+  MailCheck, ListFilter, ShieldCheck, FileLock, Users, CodeXml, Award, Flag, Globe, HardDrive, Landmark, LifeBuoy, Network, ScrollText, SquareTerminal, Target, Waypoints,
 } from '@lucide/astro';
 import type { Contexte } from './referentiel';
 
 export const ICONES = {
+  'siesta-bar': CodeXml,
+  'habilitations-wordpress': Users,
+  'donnees-center-call': FileLock,
+  'identite-mabanque': ShieldCheck,
+  'filtrage-squid': ListFilter,
+  'messagerie-openpgp': MailCheck,
   'deploiement-reseau-nouveau-batiment-justice': Landmark,
   'reseau-entreprise-proxmox-ad-pfsense': Network,
   'centralisation-logs-graylog-opensearch': ScrollText,
