@@ -1,7 +1,7 @@
 ---
 title: "Installation et paramétrage de GLPI sur Ubuntu : gestion de parc et assistance"
 court: "GLPI"
-description: "Mise en place complète d'un serveur GLPI en partant de zéro, puis simulation du fonctionnement d'un vrai service d'assistance : des utilisateurs de différents postes de l'entreprise signalent des pannes de gravité variable depuis plusieurs machines Ubuntu, et l'administrateur y répond."
+description: "En binôme, nous avons documenté l’installation de GLPI sur Ubuntu et suivi un ticket jusqu’à sa résolution. J’ai aussi comparé la saisie manuelle et l’inventaire du parc."
 contexte: formation
 cadre: "BTS SIO SISR — lycée Henri Matisse"
 periode: "Formation BTS SIO"
@@ -23,19 +23,7 @@ besoins de tout service informatique : **savoir ce que l'on possède** (inventai
 ordinateurs, logiciels, matériels réseau) et **suivre les demandes des utilisateurs** (tickets
 d'assistance).
 
-J'ai mis en place un serveur GLPI **en partant de zéro** : création de la machine Ubuntu,
-installation de l'application et paramétrage. Je l'ai ensuite fait vivre comme dans une vraie
-entreprise, en **simulant des pannes** : des utilisateurs signalent leurs problèmes, et
-l'administrateur leur répond.
-
-## Objectifs
-
-- Créer une machine **Ubuntu** dédiée à GLPI.
-- **Installer** GLPI et le **paramétrer** entièrement.
-- Créer un **compte administrateur** et des **comptes utilisateurs** représentant différents
-  postes de l'entreprise.
-- **Simuler de vraies pannes** : tickets de gravités différentes, créés depuis plusieurs machines
-  Ubuntu, puis traités avec le compte administrateur.
+Notre binôme a documenté une installation sur Ubuntu avec Apache, PHP et MariaDB. J’ai complété la documentation de l’installation et consigné les étapes de configuration de la base utilisée par GLPI.
 
 ## Architecture
 
@@ -51,39 +39,15 @@ sur le serveur :
 | **PHP** | Exécute le code de l'application GLPI |
 | **Base de données** | Conserve le parc, les tickets, les comptes et la configuration |
 
-## Réalisation
+## Inventaire du parc
 
-### 1. La machine Ubuntu
+Dans un TP complémentaire, j’ai estimé à cinq minutes le temps nécessaire pour saisir cinq logiciels sur un poste. À ce rythme, **200 postes représenteraient 16 h 40 de saisie**. Cette extrapolation m’a aidé à comprendre l’intérêt de l’inventaire automatique. Mon relevé mentionne 34 composants et un essai de filtrage par éditeur.
 
-Création de la machine et installation d'**Ubuntu**, qui sert de serveur à GLPI.
+## Suivi d’une demande
 
-### 2. L'installation de GLPI
+Le scénario associe quatre profils de salariés à des postes identifiés. Nous avons suivi les échanges entre le demandeur et le support, l’ajout d’une capture puis le passage du ticket à l’état « Résolu ». Il a alors quitté la liste des tickets en attente.
 
-Installation, sur cette machine, des briques dont GLPI dépend, puis de GLPI lui-même. Rien
-n'était préinstallé : tout a été mis en place à la main, depuis le système jusqu'à l'application.
-
-### 3. Le paramétrage et les comptes
-
-Une fois GLPI installé, je l'ai paramétré puis j'ai créé les comptes nécessaires à la
-simulation :
-
-| Compte | Rôle dans la simulation |
-| --- | --- |
-| **Administrateur** | Le service informatique : reçoit les tickets et y répond |
-| **Utilisateurs** | Des personnes occupant **différents postes dans l'entreprise**, qui signalent leurs problèmes |
-
-Créer plusieurs utilisateurs aux postes différents, plutôt qu'un seul compte de test, permet de
-reproduire la situation réelle d'un service d'assistance : les demandes arrivent de plusieurs
-personnes, qui n'ont ni les mêmes besoins ni la même urgence.
-
-## Simulation de pannes
-
-### Le principe
-
-Depuis **plusieurs machines Ubuntu**, chaque utilisateur se connecte à GLPI avec son propre
-compte et **crée un ticket** pour signaler un problème. Les tickets ont volontairement des
-**niveaux de gravité différents**, de la simple gêne à la panne bloquante. Avec le **compte
-administrateur**, je réponds ensuite à ces tickets, comme le ferait le service informatique.
+Le statut « Résolu » indique qu’une solution a été proposée. Dans cette présentation, je distingue ce changement d’état de la clôture définitive, qui nécessiterait une preuve supplémentaire.
 
 ### La gravité d'un ticket dans GLPI
 
@@ -108,12 +72,6 @@ une panne moins « bruyante » mais qui bloque tout un service.
 4. **Résolu**, puis **clos** : une solution a été apportée et la demande est terminée.
 
 Tout est conservé : qui a demandé quoi, quand, et ce qui a été répondu.
-
-## Résultat
-
-Un serveur GLPI fonctionnel, installé et paramétré de bout en bout sur une machine que j'ai
-créée, puis utilisé dans des conditions proches du réel : plusieurs utilisateurs, plusieurs
-postes, des pannes de gravité différente et un administrateur qui y répond.
 
 ## Bilan
 
