@@ -99,7 +99,7 @@ const competences = [
   <div class="container-page">
     <ul class="relative -mt-8 grid grid-cols-2 gap-3.5 md:grid-cols-4" aria-label="Chiffres clés">
       <li class="stat"><b>{realisations.length}</b><span>réalisations documentées</span></li>
-      <li class="stat"><b>{nbCouvertes} / {COMPETENCE_IDS.length}</b><span>compétences du référentiel démontrées</span></li>
+      <li class="stat"><b>{nbCouvertes} / {COMPETENCE_IDS.length}</b><span>compétences du référentiel illustrées</span></li>
       <li class="stat"><b>{nbSavoirs} / {TOUS_SAVOIRS.length}</b><span>savoirs du bloc 1 validés</span></li>
       <li class="stat"><b>{SEMAINES_STAGE_INFO} sem.</b><span>de stage au Ministère de la Justice</span></li>
     </ul>
@@ -124,7 +124,7 @@ const competences = [
   <section class="section container-page" aria-labelledby="t-competences">
     <p class="eyebrow">Compétences</p>
     <h2 id="t-competences" class="h2 mt-1.5">Ce que je sais faire</h2>
-    <p class="muted mt-2 max-w-2xl">Uniquement des compétences pratiquées en stage, en formation ou en autonomie, et démontrées dans mes fiches.</p>
+    <p class="muted mt-2 max-w-2xl">Uniquement des compétences pratiquées en stage, en formation ou en autonomie, et illustrées dans mes fiches.</p>
     <div class="mt-7 grid gap-4.5 md:grid-cols-3">
       {
         competences.map((bloc) => (
@@ -145,7 +145,7 @@ const competences = [
           return (
             <div>
               <p class="text-sm font-bold">{b.titre.split(' — ')[0]} — {b.titre.split(' — ')[1].replace(' (option SISR)', '')}</p>
-              <div class="dots mt-2" role="img" aria-label={`${ok} compétences sur ${b.competences.length} démontrées`}>
+              <div class="dots mt-2" role="img" aria-label={`${ok} compétences sur ${b.competences.length} illustrées`}>
                 {b.competences.map((_, n) => <i class:list={[n >= ok && 'off']} />)}
                 <span class="muted ml-1.5 text-sm">{ok} / {b.competences.length}</span>
               </div>

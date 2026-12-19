@@ -41,7 +41,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
                 <div class="dots mt-3">
                   {b.competences.map((_, n) => <i class:list={[n >= ok && 'off']} />)}
                 </div>
-                <p class="mt-2 text-sm"><strong>{ok} / {b.competences.length}</strong> <span class="muted">compétences démontrées</span></p>
+                <p class="mt-2 text-sm"><strong>{ok} / {b.competences.length}</strong> <span class="muted">compétences illustrées</span></p>
               </a>
             </li>
           );
@@ -69,7 +69,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
                 <li id={c.id} class="grid scroll-mt-24 gap-3 px-5 py-4 target:bg-[var(--brand-soft)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center">
                   <p class="flex items-start gap-2.5 font-semibold">
                     {liste.length > 0 ? (
-                      <CircleCheck class="mt-0.5 size-5 shrink-0 text-[var(--ok)]" aria-label="Démontrée" />
+                      <CircleCheck class="mt-0.5 size-5 shrink-0 text-[var(--ok)]" aria-label="Illustrée" />
                     ) : (
                       <CircleDashed class="muted mt-0.5 size-5 shrink-0" aria-label="À démontrer" />
                     )}
