@@ -197,8 +197,16 @@ consultables par un compte qui ne peut rien modifier, et leur volume sur le disq
 
 ## Limites et pistes d'amélioration
 
-- **Syslog en UDP** : les messages circulent en clair et un message perdu n'est pas renvoyé.
-  En production, on préférerait Syslog sur **TCP avec TLS**.
+### Ce que mon test en UDP démontre
+
+J’ai retrouvé mon message de test dans Graylog. Cela confirme que la chaîne de collecte fonctionnait à cet instant. Pour reconstituer un incident, je dois aussi me demander si des événements ont pu manquer.
+
+UDP est léger et ne nécessite pas d’établir une connexion. En contrepartie, il ne confirme pas la réception, ne retransmet pas les datagrammes perdus et ne garantit pas leur ordre d’arrivée. Si le réseau est saturé, un échec de connexion peut donc apparaître dans le journal local sans jamais arriver dans Graylog. Avant de conclure qu’un événement n’a pas eu lieu, je comparerais les deux sources.
+
+Dans ma configuration, les journaux transitent aussi en clair. En production, je privilégierais Syslog sur TCP avec TLS pour protéger les échanges, avec une file d’attente persistante côté émetteur pour absorber les interruptions. Je testerais ensuite la reprise en comparant les messages envoyés et ceux réellement indexés.
+
+### Autres limites du laboratoire
+
 - **MongoDB 4.4** n'est plus maintenu par son éditeur, et désactiver les contrôles de
   pré-démarrage masque les avertissements de compatibilité. C'est un contournement acceptable en
   laboratoire, imposé par le matériel ; en production, il faudrait un processeur compatible AVX
