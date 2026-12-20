@@ -127,6 +127,88 @@ console.log('Bilingual pages:',routes.size*2+1);
 
 
 
+import sharp from 'sharp';
+import { createHash } from 'node:crypto';
+
+// Build static sharing cards. Derive dates from the same visible text as the homepage.
+const previewDir=root+'share/';
+mkdirSync(previewDir,{recursive:true});
+function availability(page){
+  return decode(page.match(/<p class="availability"[^>]*>([^<]+)<\/p>/)?.[1]?.trim()||'');
+}
+const openings=['','en/'].map(prefix=>availability(read(root+prefix+'index.html','utf8')));
+const dateMatch=openings[0].toLowerCase().match(/(\p{L}+) (20\d\d)$/u);
+if(dateMatch && months.includes(dateMatch[1])){
+  const deadline=Date.UTC(Number(dateMatch[2]),months.indexOf(dateMatch[1])+1,1);
+  if(Date.now()>deadline-30*86400000)console.warn('::warning::Review availability and both CVs in src/config/site.ts and english.json.');
+}
+const art=Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#08172f"/><stop offset="1" stop-color="#17396a"/></linearGradient>
+ <linearGradient id="tile" x2=".95" y2=".65"><stop stop-color="#386bab"/><stop offset="1" stop-color="#1b4580"/></linearGradient>
+ <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#9ad6ff" opacity=".23"/></pattern>
+ <g id="layer"><path d="M-145 0L0 -71L145 0V17L0 88L-145 17Z" fill="#0c2450" stroke="#88acdf" stroke-width="2"/><path d="M-145 0L0 -71L145 0L0 71Z" fill="url(#tile)" stroke="#b3d4ff" stroke-width="2"/><path d="M-115 23l32 16" stroke="#56ead5" stroke-width="5" stroke-linecap="round"/></g>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<rect x="793" width="407" height="630" fill="url(#dots)"/>
+<path d="M71 128H739M71 473H739" stroke="#85a6d8" stroke-opacity=".38" stroke-width="2"/>
+<rect x="72" y="60" width="11" height="34" rx="5" fill="#65e5cf"/>
+<g transform="translate(965 218)">
+ <path d="M0 -216V312M-126 -124V86M126 -124V86" stroke="#86b9ec" stroke-width="2" stroke-dasharray="6 8"/>
+ <use href="#layer" y="180"/><use href="#layer" y="90"/><use href="#layer"/>
+ <path d="M-126 -124V-48L0 13L126 -48V-124M0 13V-98" fill="none" stroke="#65e5cf" stroke-width="4"/>
+ <g fill="#65e5cf" stroke="#193d69" stroke-width="5"><circle cy="13" r="12"/><circle cx="-126" cy="-124" r="12"/><circle cx="126" cy="-124" r="12"/><circle cy="-98" r="12"/></g>
+</g></svg>`);
+async function lettering(text,size,color,width,height,left,center,bold=true){
+  for(let px=size;px>=16;px-=2){
+    const {data,info}=await sharp({text:{
+      text:'<span foreground="'+color+'">'+esc(text)+'</span>',font:(process.platform==='win32'?'Arial ':'DejaVu Sans ')+(bold?'bold ':'')+px,
+      rgba:true,width,wrap:'word-char',spacing:4
+    }}).png().toBuffer({resolveWithObject:true});
+    if(info.height<=height && info.width<=width)return {input:data,left,top:Math.round(center-info.height/2)};
+  }
+  throw Error('Preview text does not fit: '+text);
+}
+let generated=0;
+for(const file of readdirSync(root,{recursive:true}).map(p=>p.replaceAll('\\','/')).filter(p=>p.endsWith('index.html'))){
+  const en=file.startsWith('en/');
+  const route='/'+file.replace(/^en\//,'').replace(/index\.html$/,'');
+  const home=route==='/';
+  let page=read(root+file,'utf8');
+  const status=openings[Number(en)];
+  if(route==='/contact/' && availability(page)!==status)throw Error('Contact availability mismatch');
+  const title=decode(page.match(/<title>(.*?)<\/title>/)[1]).replace(/ · Timothy Valentin$/,'');
+  const specialty=en?'Systems, networks and defensive security':'Systèmes, réseaux et cybersécurité défensive';
+  const display=home?'Timothy Valentin':title;
+  const category=home?'PORTFOLIO   /   BTS SIO SISR':route.startsWith('/realisations/')?(en?'PROJECTS':'RÉALISATIONS'):route.startsWith('/veille/')?(en?'RESEARCH':'VEILLE TECHNOLOGIQUE'):'PORTFOLIO';
+  const footer=home?specialty:'Timothy Valentin';
+  const detail=home||route==='/contact/'?status:new URL(origin).hostname;
+  const pieces=await Promise.all([
+    lettering(category,24,'#78efda',560,38,103,77),
+    lettering(en?'EN':'FR',24,'#ccddff',54,38,687,77),
+    lettering(display,home?78:60,'#ffffff',684,275,70,297),
+    lettering(footer,29,'#ffffff',700,46,72,525),
+    lettering(detail||new URL(origin).hostname,25,'#bcd6fb',700,39,72,577,false)
+  ]);
+  const png=await sharp(art).composite(pieces).png().toBuffer();
+  const id=createHash('sha256').update(png).digest('hex').slice(0,14);
+  const imageURL=origin+'/share/'+id+'.png';
+  write(previewDir+id+'.png',png);
+  if(home&&!en)write(root+'og-image.png',png);
+  const alt=esc([display,footer,detail].filter(Boolean).join(' · '));
+  const desc=home?[specialty,status].filter(Boolean).join(' · '):decode(page.match(/<meta name="description" content="([^"]+)"/)[1]);
+  const ogTitle=home?'Timothy Valentin — '+specialty:display+' · Timothy Valentin';
+  page=page.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]+"/g,(_,p)=>p+imageURL+'"')
+    .replace(/(<meta property="og:image:alt" content=")[^"]+"/,(_,p)=>p+alt+'"')
+    .replace(/(<meta property="og:title" content=")[^"]+"/,(_,p)=>p+esc(ogTitle)+'"')
+    .replace(/(<meta property="og:description" content=")[^"]+"/,(_,p)=>p+esc(desc)+'"')
+    .replace('</head>',`<meta property="og:image:type" content="image/png"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image:alt" content="${alt}"></head>`);
+  if(page.split(imageURL).length!==3 || png.length>350000)throw Error('Invalid sharing card '+file);
+  write(root+file,page);
+  generated++;
+}
+console.log('Social previews generated:',generated);
+
 // Guard the generated site before GitHub Pages receives the artifact.
 import { gzipSync } from 'node:zlib';
 const issues = [];
@@ -195,3 +277,40 @@ console.log('Quality checks passed:',documents.size,'pages,',linksChecked,'inter
 
 
 console.log('Largest HTML + CSS estimate (gzip):',maxBytes,'bytes');
+
+// On Monday's scheduled build, check only the curated public destinations.
+// Never follow an unapproved redirect or send cookies, tokens or search parameters.
+async function reviewLinks(request){
+  const approved=new Set(('github.com docs.github.com www.linkedin.com www.root-me.org tryhackme.com cyber.gouv.fr messervices.cyber.gouv.fr www.cert.ssi.gouv.fr www.cnil.fr fidoalliance.org www.apple.com www.microsoft.com www.inoreader.com passkeys.dev thehackernews.com').split(' '));
+  const links=new Map();
+  for(const [path,{page}] of documents){
+    if(path.includes('/actualites/'))continue;
+    for(const [,raw] of page.matchAll(/<a\b[^>]*\shref="(https:\/\/[^"]+)"/g)){
+      const u=URL.parse(raw);
+      if(!u||!approved.has(u.hostname)||u.username||u.password||u.port||u.search)continue;
+      u.hash='';
+      if(!links.has(u.href))links.set(u.href,path);
+    }
+  }
+  const queue=Array.from(links);
+  const review=async()=>{
+    while(queue.length){
+      const [address,source]=queue.shift();
+      try{
+        let status;
+        for(const method of ['HEAD','GET']){
+          const response=await request(address,{method,redirect:'manual',signal:AbortSignal.timeout(6000)});
+          status=response.status;
+          await response.body?.cancel();
+          if(!['404','410','405','501'].includes(String(status)))break;
+        }
+        const label='HTTP '+status+' '+address+' ('+source+')';
+        if(status===404||status===410)console.warn('::warning::Review external link '+label);
+        else if(status>=300)console.log('Redirect or inconclusive check:',label);
+      }catch{console.log('Unable to verify:',address)}
+    }
+  };
+  await Promise.all([review(),review(),review()]);
+  console.log('External links reviewed:',links.size);
+}
+if(process.env.GITHUB_EVENT_NAME==='schedule' && new Date().getUTCDay()===1)await reviewLinks(fetch);
