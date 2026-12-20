@@ -16,6 +16,26 @@ const cas = [
  ['Portfolio · Projet personnel','J’ai remplacé une première version WordPress par un site statique et organisé mes réalisations par compétence. Ma veille sur les passkeys complète ce travail.','portfolio-github-pages','Consulter ma veille','veille/']
 ];
 const bloc = BLOCS[0].competences;
+const sections = [
+  ['inventaire-du-parc','Inventaire du parc'],
+  ['quatre-incidents-sur-la-maquette','Quatre incidents sur la maquette'],
+  ['ma-démarche','Ma démarche'],
+  ['volet-1--recueil-des-besoins-et-proposition','Volet 1 — Recueil des besoins et proposition'],
+  ['vérifications','Vérifications'],
+  ['suivi-dune-évolution','Suivi d’une évolution'],
+];
+const matrix = fiches.map(r => ({
+  r,
+  ids: bloc.flatMap((b,i) => (r.data.competences as string[]).includes(b.id) ? [i] : [])
+}));
+const counts = bloc.map((skill,i) => {
+  const rows = matrix.filter(row => row.ids.includes(i));
+  if (!sections[i] || !rows.some(row => row.r.id === cas[i]?.[2])) {
+    throw new Error('Unmatched E5 case: '+skill.id);
+  }
+  return rows.length;
+});
+const outside = matrix.filter(row => !row.ids.length).length;
 ---
 <BaseLayout title="E5 · Dossier de compétences" description="Timothy Valentin, BTS SIO SISR. Six situations du bloc 1, pièces justificatives et correspondance avec les réalisations.">
   <PageHeader eyebrow="BTS SIO SISR · Session 2027 · Épreuve E5" title="Support et mise à disposition de services informatiques" intro="Six situations pour explorer le bloc 1. Chaque fiche précise le contexte, mon intervention et les limites du résultat." />
@@ -25,30 +45,129 @@ const bloc = BLOCS[0].competences;
       <a class="btn btn-ghost" href={url(rapport+'1')}>Rapport de stage · PDF</a>
       <a class="btn btn-ghost" href={url('carnet-technique.pdf')}>Carnet technique · PDF</a>
     </nav>
-    <ol class="grid gap-5 md:grid-cols-2">
-      {bloc.map((item,i) => <li class="card flex flex-col gap-3 p-6">
+    <ol class="cases grid gap-5 md:grid-cols-2">
+      {bloc.map((item,i) => <li id={item.id} class="card flex flex-col gap-3 p-6">
         <p class="eyebrow">0{i+1} / {cas[i][0]}</p>
         <h2 class="text-xl font-extrabold tracking-tight">{item.label}</h2>
         <p class="muted grow">{cas[i][1]}</p>
+        <a class="evidence-link" href={url('realisations/'+cas[i][2]+'/#'+sections[i][0])}>
+          <span>{sections[i][1]}</span><span aria-hidden="true">→</span>
+        </a>
         <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line)] pt-4 text-sm font-bold text-[var(--brand-2)]">
           <a class="hover:underline" aria-label={'Fiche · '+item.label} href={url('realisations/'+cas[i][2]+'/')}>Lire la fiche →</a>
           <a class="hover:underline" href={url(cas[i][4])}>{cas[i][3]} →</a>
+          <a class="jump hover:underline" hidden data-skill={item.id} href={'#matrice-'+item.id}><span>Tableau des réalisations</span> ({counts[i]}) ↓</a>
         </div>
       </li>)}
     </ol>
-    <h2 class="h2 mt-14 scroll-mt-24" id="matrice">Tableau des réalisations</h2>
+    <h2 class="h2 mt-14 scroll-mt-24" id="matrice">{bloc.map(b=><span id={"matrice-"+b.id}></span>)}<span id="matrice-outside"></span>Tableau des réalisations</h2>
     <p class="muted mt-3 mb-5 max-w-3xl">Les numéros renvoient aux six compétences ci-dessus. Ce tableau de lecture personnel complète les documents d’examen. Les travaux exclusivement liés aux blocs 2 et 3 sont signalés à part.</p>
-    <ul class="card divide-y divide-[var(--line)]">
-      {fiches.map(r => {
-        const ids=bloc.flatMap((b,i)=>(r.data.competences as string[]).includes(b.id)?[i]:[]);
-        return <li class="grid gap-2 p-4 md:grid-cols-[1fr_1fr_1fr] md:items-center">
+    <div id="matrix-tools" hidden>
+      <label for="skill" class="font-bold">Compétences</label>
+      <select id="skill" aria-controls="rows">
+        <option value="all">Toutes les réalisations</option>
+        {bloc.map((item,i)=><option value={item.id}>{item.label}</option>)}
+        {outside>0 && <option value="outside">Hors bloc 1</option>}
+      </select>
+      <div class="matrix-actions">
+        <span id="summary" role="status" aria-atomic="true"></span>
+        <a id="back-case" class="link" hidden></a>
+        <button id="reset-matrix" type="button" class="link" hidden>Toutes les réalisations</button>
+      </div>
+    </div>
+    <ul id="rows" class="card divide-y divide-[var(--line)]">
+      {matrix.map(({r,ids}) => (
+        <li data-skills={ids.map(i=>bloc[i].id).join(' ')||'outside'} class="matrix-row">
           <a class="font-bold hover:underline" href={url('realisations/'+r.id+'/')}>{r.data.court} →</a>
           <span class="muted text-sm">{CONTEXTES[r.data.contexte]} · {r.data.periode}</span>
-          <div class="flex gap-2">{ids.length ? ids.map(i=><a class="pill" aria-label={bloc[i].label} title={bloc[i].label} href={url('competences/#'+bloc[i].id)}>0{i+1}</a>):<span class="muted text-sm">Hors bloc 1</span>}</div>
+          <div class="flex gap-2 flex-wrap">{ids.length ? ids.map(i=><a class="pill" aria-label={bloc[i].label} title={bloc[i].label} href={url('competences/#'+bloc[i].id)}>0{i+1}</a>):<span class="muted text-sm">Hors bloc 1</span>}</div>
         </li>
-      })}
+      ))}
     </ul>
     <a class="btn btn-ghost mt-6" href={url('competences/')}>Consulter les trois blocs →</a>
   </div>
 </BaseLayout>
-<style>@media print {li{break-inside:avoid} nav{display:none} .container-page{padding:0}}</style>
+<style>
+.cases li:target{outline:2px solid var(--brand-2);outline-offset:3px}
+.evidence-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border-radius:.75rem;color:var(--brand-2);background:var(--bg-soft);font-weight:650;font-size:.95rem}
+.evidence-link:hover span:first-child{text-decoration:underline;text-underline-offset:.2em}
+#matrix-tools{background:var(--bg-soft);padding:1.2rem;border:1px solid var(--line);border-radius:1rem;margin-bottom:1rem}
+#skill{display:block;width:100%;margin-top:.55rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--text);padding:.75rem;font-size:1rem}
+.matrix-actions{margin-top:.75rem;display:flex;gap:.45rem 1.15rem;align-items:center;flex-wrap:wrap;font-size:.91rem}
+#summary{margin-right:auto;font-weight:650;overflow-wrap:anywhere}
+#reset-matrix{cursor:pointer}
+.matrix-row:not([hidden]){display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:center;gap:.75rem;padding:1rem}
+.matrix-row .pill{min-width:2.55rem;min-height:2.55rem;justify-content:center}
+.matrix-row .pill.active{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+@media(max-width:720px){.matrix-row:not([hidden]){grid-template-columns:minmax(0,1fr);gap:.45rem}#matrix-tools{padding:.85rem}}
+@media print{
+  li{break-inside:avoid}
+  nav,#matrix-tools,.jump{display:none!important}
+  .container-page{padding:0}
+  .cases{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .cases li{padding:1rem;gap:.6rem}
+  #matrice{break-before:page;margin-top:0}
+  #rows .matrix-row{display:grid!important;grid-template-columns:1fr 1.2fr 1fr;padding:.65rem}
+  #rows .pill{background:transparent!important;color:inherit!important;min-height:0}
+}
+</style>
+<script is:inline>
+(() => {
+  const select=document.getElementById('skill');
+  const reset=document.getElementById('reset-matrix');
+  const back=document.getElementById('back-case');
+  const summary=document.getElementById('summary');
+  const rows=Array.from(document.querySelectorAll('#rows > li'));
+  const en=document.documentElement.lang==='en';
+  const options=Array.from(select.options);
+  const title=document.getElementById('matrice');
+  title.tabIndex=-1;
+  for(const link of document.querySelectorAll('.jump'))link.hidden=false;
+  const numbers=new Map();
+  options.forEach((option,i)=>{
+    if(!i||option.value==='outside')return;
+    numbers.set(option.value,String(i).padStart(2,'0'));
+    option.textContent=numbers.get(option.value)+' · '+option.textContent;
+  });
+  function show(key){
+    const active=options.find(o=>o.value===key)||options[0];
+    select.value=active.value;
+    let count=0;
+    for(const row of rows){
+      row.hidden=select.value!=='all'&&!row.dataset.skills.split(' ').includes(select.value);
+      if(!row.hidden)count++;
+      for(const pill of row.querySelectorAll('.pill'))pill.classList.toggle('active',pill.textContent===numbers.get(select.value));
+    }
+    const label=en?count+' of '+rows.length+' projects':count+' réalisation'+(count===1?'':'s')+' sur '+rows.length;
+    summary.textContent=(select.value==='all'?'':active.textContent+' — ')+label;
+    reset.hidden=select.value==='all';
+    back.hidden=!numbers.has(select.value);
+    if(!back.hidden){
+      back.href='#'+select.value;
+      back.textContent=(en?'Back to case ':'Retour à la situation ')+numbers.get(select.value)+' ↑';
+    }
+  }
+  function restore(){
+    const hash=location.hash;
+    if(hash.startsWith('#matrice-')||hash==='#matrice'||!hash){
+      show(hash.slice('#matrice-'.length));
+      if(hash.startsWith('#matrice-')){
+        title.focus({preventScroll:true});
+        title.scrollIntoView({block:'start'});
+      }
+    }
+  }
+  function change(key){
+    const hash=key==='all'?'#matrice':'#matrice-'+key;
+    history.replaceState(history.state,'',hash);
+    document.querySelectorAll('.locale a').forEach(a=>a.hash=hash);
+    show(key);
+  }
+  select.addEventListener('change',()=>change(select.value));
+  reset.addEventListener('click',()=>{change('all');select.focus()});
+  addEventListener('hashchange',restore);
+  document.getElementById('matrix-tools').hidden=false;
+  restore();
+  if(!select.value||!summary.textContent)show('all');
+})();
+</script>
