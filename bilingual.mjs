@@ -44,6 +44,37 @@ function localise(html){
  }).replace('<html lang="fr">','<html lang="en">').replace('content="fr_FR"','content="en_GB"');
 }
 const css='<style>.locale{display:inline-flex;align-items:center;gap:2px;border-radius:12px;padding:3px;background:var(--bg-soft);border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1}.locale a{border-radius:8px;display:grid;place-items:center;min-width:32px;height:31px;color:var(--text)}.locale a[aria-current]{background:var(--brand);color:var(--on-brand)}.locale a:hover{text-decoration:underline}@media(max-width:1050px){body>header nav.hidden{display:none}body>header details{display:block}body>header .container-page>div{margin-left:auto}}@media(max-width:540px){body>header .container-page{gap:4px;padding-inline:12px}body>header .container-page>div{gap:4px}body>header .leading-tight span{display:none}body>header .leading-tight{font-size:14px}}@media(max-width:364px){body>header .leading-tight{display:none}}@media print{.locale{display:none}}</style>';
+const navigation=`<style>
+body>header details nav{max-height:calc(100vh - 5rem);max-height:calc(100dvh - 5rem);overflow-y:auto;overscroll-behavior:contain}
+body>header summary{cursor:pointer}
+body>header .locale a{min-width:36px;height:36px}
+@media(max-width:540px){body>header .container-page>a{min-width:0}body>header .leading-tight{line-height:1.15}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){[aria-current=page],[aria-pressed=true]{border:2px solid ButtonText}}
+</style>
+<script>
+(()=>{
+ const menu=document.querySelector('body>header details');
+ if(menu){
+   document.addEventListener('keydown',e=>{
+     if(e.key==='Escape' && menu.open){
+       menu.open=false;
+       menu.querySelector('summary').focus();
+     }
+   });
+   const close=e=>{if(menu.open&&!menu.contains(e.target))menu.open=false};
+   document.addEventListener('click',close);
+   document.addEventListener('focusin',close);
+ }
+ const theme=document.getElementById('theme-toggle');
+ if(theme){
+   const sync=()=>theme.setAttribute('aria-pressed',String(document.documentElement.classList.contains('dark')));
+   sync();
+   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ }
+})();
+</script>`;
 const script='<script>(()=>{const sync=()=>document.querySelectorAll(".locale a").forEach(a=>{a.search=location.search;a.hash=location.hash});sync();addEventListener("hashchange",sync)})();</script>';
 const urlFor=(p)=>root+p.slice(1)+(p.endsWith('/')?'index.html':'');
 function publish(source,route,en=false,profile=false){
@@ -54,9 +85,12 @@ function publish(source,route,en=false,profile=false){
  let html=en?localise(source):source;
  const locale='<nav class="locale" aria-label="'+(en?'Language':'Langue')+'"><a lang="fr" hreflang="fr" aria-label="Français" href="'+route+'"'+(!en?' aria-current="page"':'')+'>FR</a><a lang="en" hreflang="en" aria-label="English" href="'+english+'"'+(en?' aria-current="page"':'')+'>EN</a></nav>';
  const alternates=profile?'':['fr','en','x-default'].map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+origin+(lang==='en'?english:route)+'">').join('');
- html=html.replace('</head>',alternates+css+'</head>').replace('<button type="button" id="theme-toggle"',locale+'<button type="button" id="theme-toggle"').replace('</body>',script+'</body>');
- if(en){
+ html=html.replace('</head>',css+'</head>').replace('<button type="button" id="theme-toggle"',locale+'<button type="button" id="theme-toggle"').replace('</body>',navigation+script+'</body>');
+ if(route==='/404.html')html=html.replace('</head>','<meta name="robots" content="noindex"></head>');
+ if(en||route==='/404.html'){
   html=html.replaceAll('="'+canonical+'"','="'+origin+target+'"').replace('lang="fr" href="/en/"','lang="en" href="/en/"');
+ }
+ if(en){
   // French punctuation and elisions leave different spaces around inline emphasis.
   html=html.replace(/<article\b[\s\S]*?<\/article>/g,article=>article
    .replace(/(<\/(?:strong|a|code|em)>)(?=[a-zA-Z])/g,'$1 ')
@@ -68,6 +102,11 @@ function publish(source,route,en=false,profile=false){
    .replace('the <strong>multi-factor authentication','<strong>Multi-factor authentication')
    .replace('the <strong>administrator accounts','<strong>Administrator accounts'));
  }
+ html=html.replace('</head>',alternates+'</head>')
+   .replace('<main id="contenu"', '<main tabindex="-1" id="contenu"')
+   .replace(/(<header[^>]*>\s*<div[^>]*>\s*<a )/, '$1aria-label="'+(en?'Timothy Valentin — Home':'Timothy Valentin — Accueil')+'" ')
+   .replace(/(<summary [^>]*aria-label=")[^"]+"/,'$1Menu"')
+   .replace(/(id="theme-toggle"[^>]*aria-label=")[^"]+"/,'$1'+(en?'Dark mode':'Mode sombre')+'"');
  if(!html.includes('class="locale"'))throw Error('Missing language switch on '+target);
  const file=urlFor(target);
  mkdirSync(dirname(file),{recursive:true});write(file,html);
@@ -89,7 +128,9 @@ console.log('Bilingual pages:',routes.size*2+1);
 
 
 // Guard the generated site before GitHub Pages receives the artifact.
+import { gzipSync } from 'node:zlib';
 const issues = [];
+let maxBytes=0;
 const reports = new Set();
 const documents = new Map();
 const allFiles = new Set(readdirSync(root,{recursive:true}).map(s=>'/'+s.replaceAll('\\','/')));
@@ -103,6 +144,21 @@ let linksChecked=0;
 for(const [path,{page,ids}] of documents){
   const check=(ok,what)=>{if(!ok) issues.push(path+' — '+what)};
   const en=path.startsWith('/en/');
+  const route=path.replace(/index[.]html$/,'');
+  const frenchRoute=en?route.slice(3):route;
+  check(page.includes('rel="canonical" href="'+origin+route+'"'),'canonical URL');
+  if(route!=='/en/profile/'){
+    for(const lang of ['fr','en','x-default']){
+      const dest=(lang==='en'?'/en':'')+frenchRoute;
+      check(page.includes('rel="alternate" hreflang="'+lang+'" href="'+origin+dest+'"'),'alternate '+lang);
+    }
+  }
+  check(page.includes('href="#contenu"') && page.includes('<main tabindex="-1" id="contenu"'),'skip navigation');
+  for(const [img] of page.matchAll(/<img\b[^>]*>/g))check(/ width="\d+"/.test(img)&&/ height="\d+"/.test(img),'missing image dimensions');
+  const resources=[...page.matchAll(/<link rel="stylesheet" href="(\/[^"]+)"/g)];
+  const bytes=[path,...resources.map(m=>m[1])].reduce((sum,f)=>sum+gzipSync(read(root+f.slice(1))).length,0);
+  maxBytes=Math.max(maxBytes,bytes);
+  check(bytes<65536,'HTML and CSS exceed 64 KiB gzip');
   check(page.includes('<html lang="'+(en?'en':'fr')+'"'),'document language');
   check((page.match(/<h1\b/g)||[]).length===1,'expected one H1');
   check(/<title>[^<]+<\/title>/.test(page),'missing title');
@@ -137,3 +193,5 @@ for(const warning of reports) console.warn('::warning::Review translation '+warn
 if(issues.length)throw Error(issues.slice(0,20).join('\n'));
 console.log('Quality checks passed:',documents.size,'pages,',linksChecked,'internal references.');
 
+
+console.log('Largest HTML + CSS estimate (gzip):',maxBytes,'bytes');
