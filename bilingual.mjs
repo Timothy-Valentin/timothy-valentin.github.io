@@ -86,3 +86,54 @@ const extra=[...routes,'/profile/'].filter(p=>p!=='/'&&p!=='/404.html').map(p=>'
 write(map,site.replace('</urlset>',extra+'</urlset>'));
 console.log('Bilingual pages:',routes.size*2+1);
 
+
+
+// Guard the generated site before GitHub Pages receives the artifact.
+const issues = [];
+const reports = new Set();
+const documents = new Map();
+const allFiles = new Set(readdirSync(root,{recursive:true}).map(s=>'/'+s.replaceAll('\\','/')));
+for (const path of allFiles) {
+  if (!path.endsWith('.html')) continue;
+  const page=read(root+path.slice(1),'utf8').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+  const ids=[...page.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  documents.set(path,{page,ids:new Set(ids)});
+}
+let linksChecked=0;
+for(const [path,{page,ids}] of documents){
+  const check=(ok,what)=>{if(!ok) issues.push(path+' — '+what)};
+  const en=path.startsWith('/en/');
+  check(page.includes('<html lang="'+(en?'en':'fr')+'"'),'document language');
+  check((page.match(/<h1\b/g)||[]).length===1,'expected one H1');
+  check(/<title>[^<]+<\/title>/.test(page),'missing title');
+  check(/<meta name="description" content="[^"]+"/.test(page),'missing description');
+  check(!page.includes('\uFFFD'),'text encoding');
+  check(!/-----BEGIN (?:OPENSSH |RSA |EC |PGP )?PRIVATE KEY/.test(page),'possible private key');
+  check(/<nav class="locale"[^>]*>[^]*?hreflang="fr"[^]*?hreflang="en"/.test(page),'language switch');
+  for(const image of page.matchAll(/<img\b[^>]*>/g))check(/\salt="/.test(image[0]),'missing image alternative');
+  for(const ref of page.matchAll(/\saria-(?:labelledby|controls)="([^"]+)"/g)){
+    for(const id of ref[1].split(' ')) check(ids.has(id),'missing accessible target '+id);
+  }
+  for(const [,value] of page.matchAll(/(?:href|src)="([/#][^"]*)"/g)){
+    if(value.startsWith('//')) continue;
+    const link=new URL(value,'https://portfolio.invalid'+path);
+    const file=decodeURIComponent(link.pathname)+(link.pathname.endsWith('/')?'index.html':'');
+    check(allFiles.has(file),'missing '+file);
+    if(link.hash && documents.has(file))check(documents.get(file).ids.has(decodeURIComponent(link.hash.slice(1))),'missing target '+value);
+    if(file.includes('cv-timothy-valentin'))check(file.endsWith(en?'-en.pdf':'valentin.pdf'),'wrong CV language');
+    linksChecked++;
+  }
+  if(en && !path.includes('/actualites/')){
+    const fr=documents.get(path.slice(3));
+    if(!fr)continue;
+    const french=new Set(fr.page.split(/<[^>]+>/).map(t=>decode(t.trim()).replace(/\s+/g,' ')));
+    for(const part of page.split(/<[^>]+>/)){
+      const text=decode(part.trim()).replace(/\s+/g,' ');
+      if(text.length>35 && french.has(text) && /[éèàçêô]|\b(les|des|pour|une|dans|avec|sur)\b/i.test(text) && !text.includes('Lycée Henri Matisse')) reports.add(path+' '+text.slice(0,90));
+    }
+  }
+}
+for(const warning of reports) console.warn('::warning::Review translation '+warning);
+if(issues.length)throw Error(issues.slice(0,20).join('\n'));
+console.log('Quality checks passed:',documents.size,'pages,',linksChecked,'internal references.');
+
