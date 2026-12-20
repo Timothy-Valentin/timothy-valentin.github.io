@@ -1,0 +1,88 @@
+// Static English edition. Run after Astro has rendered the French site.
+import { readFileSync as read, writeFileSync as write, mkdirSync, readdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+const dict = JSON.parse(read('english.json','utf8'));
+const root = 'dist/';
+const paths = readdirSync(root,{recursive:true}).map(s=>s.replaceAll('\\','/'));
+const routes = new Set(paths.filter(s=>s.endsWith('.html') && !s.startsWith('en/')).map(s=>'/'+s.replace(/index\.html$/,'')));
+const esc = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const decode = s => s.replace(/&(?:amp|apos|quot|gt|lt|nbsp|#39|#x27|#34);/gi, x=>({'&amp;':'&','&apos;':"'",'&quot;':'"','&gt;':'>','&lt;':'<','&nbsp;':' ','&#39;':"'",'&#x27;':"'",'&#34;':'"'}[x.toLowerCase()]??x));
+const months = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' ');
+const names = 'January February March April May June July August September October November December'.split(' ');
+function translate(s){
+ const key=decode(s.trim()).replace(/\s+/g,' ');
+ if(!key)return s;
+ let v=Object.hasOwn(dict,key)?dict[key]:null;
+ if(key.endsWith(' ·') && dict[key.slice(0,-2)])v=dict[key.slice(0,-2)]+' ·';
+ if(/^\d{1,2} \p{L}+\.? \d{4}$/u.test(key)){
+  const [day,month,year]=key.split(' ');
+  const idx=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'].indexOf(month);
+  if(idx>=0)v=day+' '+names[idx].slice(0,3)+' '+year;
+ }
+ if(!v && key.endsWith(' · Timothy Valentin'))v=translate(key.slice(0,-' · Timothy Valentin'.length))+' · Timothy Valentin';
+ const label=key.match(/^(En formation|En entreprise|Projet personnel) — (.*)$/);
+ if(label)v=dict[label[1]]+' — '+translate(label[2]);
+ if(key.startsWith('dernière collecte le '))v=key.replace('dernière collecte le ','Last collected on ').replace(' à ',' at ').replace(/(\d+) (\p{L}+) (\d{4})/u,(_,d,m,y)=>d+' '+names[months.indexOf(m)]+' '+y);
+ if(key.includes('Page imprimée depuis'))v='Timothy Valentin — Systems and networks · Printed from '+key.split('depuis ')[1].replace('.github.io/','.github.io/en/');
+ if(!v)return s;
+ return s.match(/^\s*/)[0]+esc(decode(v))+s.match(/\s*$/)[0];
+}
+function localise(html){
+ // Keep inline JS, syntax examples, URLs and CSS intact. Translate text and accessible names.
+ return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]*>|[^<]+/gi, part=>{
+  if(!part.startsWith('<'))return translate(part);
+  if(/^<(script|style|!)/i.test(part))return part;
+  return part.replace(/ (title|aria-label|alt|content)="([^"]*)"/g,(_,a,t)=>' '+a+'="'+translate(t)+'"')
+   .replace(/ (href|src)="([^"]*)"/g,(match,a,t)=>{
+    const dest=t.split(/[?#]/)[0];
+    if(dest==='/cv-timothy-valentin.pdf')return ' href="/cv-timothy-valentin-en.pdf"';
+    if(dest==='/en/')return ' href="/en/profile/"';
+    if(routes.has(dest))return ' '+a+'="/en'+t+'"';
+    if(dest.startsWith('/_astro/')&&dest.endsWith('.svg'))return ' '+a+'="/en'+t+'"';
+    return match;
+   })
+ }).replace('<html lang="fr">','<html lang="en">').replace('content="fr_FR"','content="en_GB"');
+}
+const css='<style>.locale{display:inline-flex;align-items:center;gap:2px;border-radius:12px;padding:3px;background:var(--bg-soft);border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1}.locale a{border-radius:8px;display:grid;place-items:center;min-width:32px;height:31px;color:var(--text)}.locale a[aria-current]{background:var(--brand);color:var(--on-brand)}.locale a:hover{text-decoration:underline}@media(max-width:1050px){body>header nav.hidden{display:none}body>header details{display:block}body>header .container-page>div{margin-left:auto}}@media(max-width:540px){body>header .container-page{gap:4px;padding-inline:12px}body>header .container-page>div{gap:4px}body>header .leading-tight span{display:none}body>header .leading-tight{font-size:14px}}@media(max-width:364px){body>header .leading-tight{display:none}}@media print{.locale{display:none}}</style>';
+const script='<script>(()=>{const sync=()=>document.querySelectorAll(".locale a").forEach(a=>{a.search=location.search;a.hash=location.hash});sync();addEventListener("hashchange",sync)})();</script>';
+const urlFor=(p)=>root+p.slice(1)+(p.endsWith('/')?'index.html':'');
+function publish(source,route,en=false,profile=false){
+ const english=profile?'/en/profile/':'/en'+route;
+ const target=en?english:route;
+ const canonical=source.match(/<link rel="canonical" href="([^"]+)"/)[1];
+ const origin=new URL(canonical).origin;
+ let html=en?localise(source):source;
+ const locale='<nav class="locale" aria-label="'+(en?'Language':'Langue')+'"><a lang="fr" hreflang="fr" aria-label="Français" href="'+route+'"'+(!en?' aria-current="page"':'')+'>FR</a><a lang="en" hreflang="en" aria-label="English" href="'+english+'"'+(en?' aria-current="page"':'')+'>EN</a></nav>';
+ const alternates=profile?'':['fr','en','x-default'].map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+origin+(lang==='en'?english:route)+'">').join('');
+ html=html.replace('</head>',alternates+css+'</head>').replace('<button type="button" id="theme-toggle"',locale+'<button type="button" id="theme-toggle"').replace('</body>',script+'</body>');
+ if(en){
+  html=html.replaceAll('="'+canonical+'"','="'+origin+target+'"').replace('lang="fr" href="/en/"','lang="en" href="/en/"');
+  // French punctuation and elisions leave different spaces around inline emphasis.
+  html=html.replace(/<article\b[\s\S]*?<\/article>/g,article=>article
+   .replace(/(<\/(?:strong|a|code|em)>)(?=[a-zA-Z])/g,'$1 ')
+   .replace(/([a-zA-Z])(?=<(?:strong|a|code|em)\b)/g,'$1 ')
+   .replace(/\s+([.,:;])(?=[\s<])/g,'$1')
+   .replace('and a</li>','and</li>')
+   .replace('a <strong>exit code','An <strong>exit code')
+   .replace('the <strong>password manager','A <strong>password manager')
+   .replace('the <strong>multi-factor authentication','<strong>Multi-factor authentication')
+   .replace('the <strong>administrator accounts','<strong>Administrator accounts'));
+ }
+ if(!html.includes('class="locale"'))throw Error('Missing language switch on '+target);
+ const file=urlFor(target);
+ mkdirSync(dirname(file),{recursive:true});write(file,html);
+}
+mkdirSync(root+'en/_astro',{recursive:true});
+for(const f of paths.filter(f=>f.startsWith('_astro/')&&f.endsWith('.svg')))write(root+'en/'+f,localise(read(root+f,'utf8')));
+publish(read(root+'en/index.html','utf8'),'/',true,true);
+for(const route of routes){
+ const source=read(urlFor(route),'utf8');
+ publish(source,route);publish(source,route,true);
+}
+const map=root+'sitemap-0.xml';
+const site=read(map,'utf8');
+const origin=new URL(site.match(/<loc>(.*?)<\/loc>/)[1]).origin;
+const extra=[...routes,'/profile/'].filter(p=>p!=='/'&&p!=='/404.html').map(p=>'<url><loc>'+origin+'/en'+p+'</loc></url>').join('');
+write(map,site.replace('</urlset>',extra+'</urlset>'));
+console.log('Bilingual pages:',routes.size*2+1);
+
