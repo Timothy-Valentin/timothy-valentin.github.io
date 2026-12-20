@@ -4,7 +4,7 @@ import { ArrowRight, ListChecks } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import RealisationCard from '@/components/RealisationCard.astro';
-import Filtres from '@/components/Filtres.astro';
+import { Search, Link2 } from '@lucide/astro';
 import { CONTEXTES, type Contexte } from '@/config/referentiel';
 import { url } from '@/utils/url';
 
@@ -15,6 +15,15 @@ const realisations = (await getCollection('realisations', ({ data }) => !data.dr
 const compte = Object.fromEntries(
   (Object.keys(CONTEXTES) as Contexte[]).map((c) => [c, realisations.filter((r) => r.data.contexte === c).length]),
 ) as Record<Contexte, number>;
+const options = (Object.keys(CONTEXTES) as Contexte[]).filter(c => compte[c]);
+const domains = {
+  reseaux: ['deploiement-reseau-nouveau-batiment-justice','modelisation-packet-tracer-vlan','reseau-entreprise-proxmox-ad-pfsense','administration-console-ssh-putty','filtrage-squid','root-me-analyse-protocoles-en-clair'],
+  systemes: ['reseau-entreprise-proxmox-ad-pfsense','serveurs-reconditionnes-proxmox','installation-glpi-ubuntu','centralisation-logs-graylog-opensearch','administration-console-ssh-putty','filtrage-squid'],
+  cyber: ['centralisation-logs-graylog-opensearch','reseau-entreprise-proxmox-ad-pfsense','root-me-analyse-protocoles-en-clair','messagerie-openpgp','filtrage-squid','habilitations-wordpress','identite-mabanque','donnees-center-call'],
+  web: ['portfolio-github-pages','siesta-bar','habilitations-wordpress','identite-mabanque','donnees-center-call'],
+};
+const tags = (id:string) => Object.entries(domains).filter(([,ids])=>ids.includes(id)).map(([k])=>k).join(' ');
+
 ---
 
 <BaseLayout
@@ -28,8 +37,31 @@ const compte = Object.fromEntries(
   />
 
   <div class="container-page py-10">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <Filtres cible="liste-realisations" compte={compte} />
+    <section class="filtres card finder" id="selection" hidden>
+      <div class="controls">
+        <label class="field"><Search size={18} aria-hidden="true"/><input id="query" type="search" maxlength="80" autocomplete="off" /></label>
+        <button type="button" class="link" id="clear"></button>
+      </div>
+      <fieldset id="domain">
+        <legend></legend>
+        <div class="flex flex-wrap gap-2">
+          {['tout', ...Object.keys(domains)].map(key=><button type="button" class="filtre" data-key={key} aria-pressed={key==='tout'}></button>)}
+        </div>
+      </fieldset>
+      <fieldset id="context">
+        <legend></legend>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="filtre" data-key="tout" aria-pressed="true"><span>Toutes</span><span class="nb"></span></button>
+          {options.map(c=><button type="button" class="filtre" data-key={c} aria-pressed="false"><span>{CONTEXTES[c]}</span><span class="nb"></span></button>)}
+        </div>
+      </fieldset>
+      <div class="controls results">
+        <p id="count" role="status" aria-atomic="true"></p>
+        <a id="share" class="link inline-flex items-center gap-2"><Link2 size={16} aria-hidden="true"/><span></span></a>
+      </div>
+      <input id="manual-link" readonly hidden />
+    </section>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
       <a href={url('competences/')} class="link inline-flex items-center gap-1.5 text-sm">
         <ListChecks class="size-4" aria-hidden="true" /> Voir le tableau de synthèse des compétences <ArrowRight class="size-4" aria-hidden="true" />
       </a>
@@ -37,7 +69,118 @@ const compte = Object.fromEntries(
 
     <h2 class="sr-only">Liste des réalisations</h2>
     <ul id="liste-realisations" class="mt-7 grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-      {realisations.map((r) => <li><RealisationCard r={r} /></li>)}
+      {realisations.map((r) => <li data-domains={tags(r.id)} data-tools={r.data.outils.join(' ')}><RealisationCard r={r} /></li>)}
     </ul>
   </div>
 </BaseLayout>
+
+<style>
+.finder{scroll-margin-top:1rem}
+.finder[hidden],#liste-realisations>li[hidden]{display:none}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;font-size:.92rem}
+.field{flex:1 1 19rem;display:flex;align-items:center;gap:.6rem;min-width:0;border:1px solid var(--line);border-radius:.7rem;background:var(--bg-soft);padding:.7rem .9rem}
+.field:focus-within{outline:2px solid var(--brand-2)}
+.field input{width:100%;min-width:0;background:transparent;color:var(--text);font-size:1rem;outline:none}
+.field input::placeholder{color:var(--muted)}
+.finder fieldset{margin-top:1rem;min-width:0}
+.finder legend{font-weight:700;font-size:.83rem;margin-bottom:.45rem;color:var(--muted)}
+.finder .filtre{min-height:42px}
+.results{border-top:1px solid var(--line);margin-top:1.2rem;padding-top:1rem;font-weight:600}
+#manual-link{width:100%;background:var(--bg-soft);padding:.6rem;margin-top:.7rem}
+#share[hidden]{display:none}#clear,#share{cursor:pointer;min-height:36px}
+@media(max-width:520px){.finder .filtre{font-size:.84rem;padding:.45rem .7rem}.finder{padding:1rem}}
+</style>
+
+<script is:inline>
+(() => {
+  const panel = document.getElementById('selection');
+  const get = selector => panel.querySelector(selector);
+  const input = get('#query'), share = get('#share'), manual = get('#manual-link');
+  const en = document.documentElement.lang === 'en';
+  const labels = en ? {
+    tout:'All areas', reseaux:'Networks', systemes:'Systems & support', cyber:'Cybersecurity', web:'Web & data',
+    domain:'Area', context:'Context', search:'Search projects', reset:'Reset filters', copy:'Copy selection link',
+    copied:'Link copied', empty:'No matches. Try a different keyword or reset the filters.', example:'Search for GLPI, DNS, Linux…'
+  } : {
+    tout:'Tous les domaines', reseaux:'Réseaux', systemes:'Systèmes et support', cyber:'Cybersécurité', web:'Web et données',
+    domain:'Domaine', context:'Contexte', search:'Rechercher une réalisation', reset:'Tout effacer', copy:'Copier le lien de la sélection',
+    copied:'Lien copié', empty:'Aucun résultat. Essaie un autre mot ou efface les filtres.', example:'Rechercher GLPI, DNS, Linux…'
+  };
+  const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-_–·/]+/g,' ').trim();
+  const items = Array.from(document.querySelectorAll('#liste-realisations > li'), li => ({
+    li, domains:li.dataset.domains.split(' '), context:li.querySelector('[data-contexte]').dataset.contexte,
+    text:clean([li.querySelector('h3').textContent,li.querySelector('p').textContent,li.dataset.tools].join(' '))
+  }));
+  const groups = ['domain','context'];
+  const buttons = key => Array.from(get('#'+key).querySelectorAll('button'));
+  const current = new URL(location.href);
+  const state = {};
+  if(en) get('#context button span').textContent='All';
+  input.placeholder=labels.example;
+  input.setAttribute('aria-label',labels.search);
+  get('#clear').textContent=labels.reset;
+  manual.setAttribute('aria-label',labels.copy);
+  for(const key of groups){
+    get('#'+key+' legend').textContent=labels[key];
+    const value=current.searchParams.get(key);
+    state[key]=buttons(key).some(b=>b.dataset.key===value)?value:'tout';
+    for(const b of buttons(key)){
+      if(key==='domain') b.textContent=labels[b.dataset.key];
+      b.addEventListener('click',()=>{state[key]=b.dataset.key;render()});
+    }
+  }
+  input.value=(current.searchParams.get('q')||'').slice(0,80);
+  let timer;
+  function render(){
+    clearTimeout(timer);
+    manual.hidden=true;
+    get('#share span').textContent=labels.copy;
+    const terms=clean(input.value).split(/\s+/);
+    let count=0;
+    const totals={tout:0};
+    for(const item of items){
+      const match=(state.domain==='tout'||item.domains.includes(state.domain)) && terms.every(t=>item.text.includes(t));
+      if(match){
+        totals.tout++;
+        totals[item.context]=(totals[item.context]||0)+1;
+      }
+      const show=match && (state.context==='tout'||item.context===state.context);
+      item.li.hidden=!show;
+      if(show) count++;
+    }
+    get('#count').textContent=count===0?labels.empty:en?count+' of '+items.length+' projects':count+' réalisation'+(count===1?'':'s')+' sur '+items.length;
+    for(const b of buttons('context')) b.querySelector('.nb').textContent=' · '+(totals[b.dataset.key]||0);
+    const link=new URL(location.href);
+    link.search='';
+    share.hidden=location.protocol==='file:';
+    for(const key of groups){
+      for(const b of buttons(key)) b.setAttribute('aria-pressed',String(b.dataset.key===state[key]));
+      if(state[key]!=='tout') link.searchParams.set(key,state[key]);
+    }
+    if(input.value.trim()) link.searchParams.set('q',input.value.trim());
+    link.hash='selection';
+    share.href=link.href;
+    if(location.protocol!=='file:'){
+      const here=new URL(location.href);
+      for(const key of [...groups,'q']){
+        if(link.searchParams.has(key))here.searchParams.set(key,link.searchParams.get(key));
+        else here.searchParams.delete(key);
+      }
+      if(here.href!==location.href)history.replaceState(history.state,'',here);
+      document.querySelectorAll('.locale a').forEach(a=>a.search=here.search);
+    }
+  }
+  input.addEventListener('input',render);
+  get('#clear').addEventListener('click',()=>{state.domain=state.context='tout';input.value='';render();input.focus()});
+  share.addEventListener('click',async e=>{
+    e.preventDefault();
+    try{
+      await navigator.clipboard.writeText(share.href);
+      get('#share span').textContent=labels.copied;
+      timer=setTimeout(()=>get('#share span').textContent=labels.copy,2500);
+    }catch{manual.value=share.href;manual.hidden=false;manual.select()}
+  });
+  render();
+  panel.hidden=false;
+})();
+</script>
