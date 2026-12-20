@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   recapitulatif:
-    name: Articles de la semaine sur les passkeys
+    name: Articles de la semaine sur les agents IA
     runs-on: ubuntu-latest
     steps:
       - name: Récupération du code
