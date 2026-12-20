@@ -96,6 +96,14 @@ l'adressage.
 Un serveur réformé remis en service, qui héberge au quotidien les machines virtuelles de mes
 travaux pratiques — dont le [réseau d'entreprise complet](../reseau-entreprise-proxmox-ad-pfsense/).
 
+## Pourquoi j’aime travailler avec Proxmox VE
+
+Sur un seul serveur physique, je peux faire tourner plusieurs machines virtuelles avec des systèmes différents. Ce que j’apprécie le plus, c’est de retrouver mes VM Debian, Ubuntu et Kali Linux dans une même interface web. Je peux passer de l’une à l’autre, ouvrir leur console et suivre les ressources que chacune utilise.
+
+Pour travailler en équipe, je trouve particulièrement utile de pouvoir partager un même environnement. Avec un compte par personne et des droits limités aux VM nécessaires, chacun peut intervenir sur sa partie du projet. Si un VPN donne accès au réseau du laboratoire, on peut aussi travailler à distance en même temps.
+
+Par exemple, je pourrais configurer un service sur une VM pendant qu’un collègue le teste depuis une autre. On pourrait alors comparer immédiatement ce qu’il voit côté client avec les journaux du serveur. Si nous devions modifier la même VM, nous nous répartirions les changements pour éviter de perturber le test.
+
 ## Bilan
 
 Cette réalisation m'a donné une vision **du composant matériel jusqu'au service**, que l'on n'a
