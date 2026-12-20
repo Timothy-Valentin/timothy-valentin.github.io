@@ -18,8 +18,8 @@ const maj = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'sh
 const sections: { id: string; titre: string; intro: string; items: Article[] }[] = [
   {
     id: 'sujet',
-    titre: 'Sur mon sujet : passkeys et authentification',
-    intro: 'Articles de toutes mes sources contenant un mot-clé de ma veille (passkey, FIDO, WebAuthn, mot de passe, MFA, hameçonnage…).',
+    titre: 'Agents IA et sécurité des systèmes',
+    intro: 'Sélection par mots-clés dans les titres et résumés, notamment agents autonomes, sécurité des LLM et injection de consignes.',
     items: sujet,
   },
   {
@@ -39,12 +39,12 @@ const sections: { id: string; titre: string; intro: string; items: Article[] }[]
 
 <BaseLayout
   title="Fil d'actualités de veille"
-  description="Fil de veille de Timothy Valentin mis à jour automatiquement chaque jour à partir de sources officielles (CERT-FR, ANSSI, CNIL) et spécialisées, filtré sur les passkeys et l'authentification."
+  description="Fil automatisé sur la sécurité des agents IA, les modèles de langage et les risques liés aux outils connectés."
 >
   <PageHeader
     eyebrow="Veille technologique · outil de curation"
     title="Fil d'actualités"
-    intro="Ce fil rassemble automatiquement les dernières publications de mes sources de veille, et met en avant celles qui concernent mon sujet. La lecture, la vérification et la synthèse restent un travail personnel, restitué dans ma fiche sur les passkeys."
+    intro="Les titres restent dans leur langue d’origine. La collecte est automatique. Les articles sélectionnés ne sont pas tous vérifiés et ma synthèse est publiée séparément."
   >
     <a slot="avant" href={url('veille/')} class="muted mb-5 inline-block text-sm hover:text-[var(--brand-2)]">← Retour à la veille</a>
     <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
