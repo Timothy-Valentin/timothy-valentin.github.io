@@ -10,6 +10,8 @@ outils: ["HTML", "CSS", "JavaScript", "SQL"]
 ordre: 15
 ---
 
+[Voir les trois étapes du jeu dans le navigateur · PDF, p. 3](/carnet-technique.pdf#page=3)
+
 ## Le besoin
 
 Présenter les prestations d’un établissement fictif, proposer une interaction aux visiteurs et structurer les informations nécessaires à la gestion des séances.

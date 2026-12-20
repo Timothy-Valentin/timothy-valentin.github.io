@@ -10,6 +10,8 @@ outils: ["Squid", "Linux"]
 ordre: 11
 ---
 
+[Comparer les deux règles de filtrage · PDF, p. 1](/carnet-technique.pdf#page=1)
+
 ## Le besoin
 
 Autoriser la navigation courante tout en bloquant une sélection de réseaux sociaux sur les postes qui utilisent le proxy.

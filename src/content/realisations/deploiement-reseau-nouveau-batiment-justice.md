@@ -1,7 +1,7 @@
 ---
-title: "Étude des besoins, conception d'infrastructure et simulation de pannes réseau pour un bâtiment judiciaire"
+title: "Concevoir un réseau et résoudre quatre pannes sur maquette"
 court: "Stage Justice"
-description: "Recueil des besoins auprès des services métier et de la DIT, proposition d'infrastructure soutenue devant un jury de spécialistes, puis maquette physique de validation et résolution méthodique de pannes injectées par le tuteur."
+description: "Au ministère de la Justice, j’ai mené de vrais entretiens pour concevoir le réseau d’un bâtiment fictif. J’ai ensuite diagnostiqué quatre pannes sur une maquette physique."
 contexte: stage
 cadre: "Ministère de la Justice — DIT, Toulouse (Jolimont)"
 periode: "Mai – juin 2026 · 5 semaines"
@@ -23,7 +23,7 @@ ordre: 1
 
 J'ai effectué mon stage de première année de BTS SIO (5 semaines, en mai et juin 2026) au
 **Ministère de la Justice**, au sein de la **DIT**, sur le site de Jolimont à Toulouse. Le stage
-portait sur l'infrastructure réseau d'un **bâtiment judiciaire** et comportait deux volets :
+portait sur l'infrastructure réseau d'un **bâtiment judiciaire fictif** et comportait deux volets :
 
 1. **gestion de projet** : recueillir les besoins, concevoir une proposition d'infrastructure et la présenter à l'oral ;
 2. **technique** : valider des configurations sur une maquette physique et résoudre des pannes injectées par mon tuteur.
@@ -42,7 +42,7 @@ et les magistrats sont sensibles, ce qui implique de cloisonner les flux et de r
 
 ### Conduite des entretiens
 
-J'ai mené des **entretiens** avec les différents services du bâtiment et avec les équipes de la
+J'ai mené des **entretiens** avec des représentants des services métier et avec les équipes de la
 DIT afin de recenser les besoins fonctionnels :
 
 | Population | Besoins recueillis |
@@ -109,6 +109,25 @@ modifier la configuration « au hasard » et permet d'expliquer précisément l'
 - **lire les tables plutôt que supposer** : la table MAC indique sur quel port un équipement est vu, la table ARP associe adresse IP et adresse MAC ;
 - **comparer les deux extrémités d'un lien** : une encapsulation différente de part et d'autre d'un trunk suffit à couper le trafic ;
 - **toujours valider après correction**.
+
+## Quatre incidents sur la maquette
+
+| Symptôme | Indice décisif | Intervention |
+| --- | --- | --- |
+| Liaison WAN coupée | Voyant éteint malgré une interface activée | Remplacement du cordon RJ45 entaillé, puis contrôle du trafic |
+| Gestion du commutateur inaccessible | La passerelle répond, mais le VLAN 99 manque sur le trunk | Rétablissement du VLAN sur le trunk et réactivation des ports |
+| Serveurs distants injoignables | Le poste utilise un masque /24 au lieu de /26 | Correction du masque pour que le poste passe par la passerelle |
+| Plus de 40 % de pertes | Deux routes par défaut, par câble et par Wi-Fi | Désactivation du Wi-Fi sur le poste de test, puis disparition des pertes |
+
+Le troisième cas m’a appris qu’une passerelle joignable ne suffit pas à valider l’adressage. Avec un réseau local trop large, le poste cherche son destinataire sur le lien local au lieu de transmettre le paquet au routeur.
+
+### Extraits du rapport de stage
+
+- [Plan d’adressage de la maquette · page 19](/documents/rapport-de-stage-ministere-justice.pdf#page=19)
+- [Diagnostics et corrections · page 22](/documents/rapport-de-stage-ministere-justice.pdf#page=22)
+- [Planning prévisionnel en huit phases · page 24](/documents/rapport-de-stage-ministere-justice.pdf#page=24)
+
+Le planning décrit la proposition pour le bâtiment fictif. Les manipulations ont été réalisées en laboratoire.
 
 ## Résultat
 

@@ -101,9 +101,7 @@ Les machines virtuelles sont **sauvegardées depuis Proxmox VE**. Je récupère 
 sauvegardes sur **mon ordinateur personnel** : si le serveur lui-même tombe en panne, une copie
 existe ailleurs. Une sauvegarde qui reste sur la machine qu'elle protège disparaît avec elle.
 
-Ces sauvegardes permettent de remettre l'infrastructure en service en cas de panne, d'erreur de
-manipulation ou d'attaque. Sans elles, la perte d'un seul serveur (annuaire, DHCP) paralyserait
-tout le réseau.
+J’ai conservé une copie des sauvegardes hors du serveur. **La restauration reste à tester.** Pour la vérifier, je prévois de restaurer une VM sur un réseau isolé, de chronométrer la reprise et de contrôler les services depuis un poste client. Je conserverai le journal de restauration et les résultats des contrôles.
 
 ## Vérifications
 

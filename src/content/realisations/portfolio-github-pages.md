@@ -4,9 +4,10 @@ court: "Portfolio"
 description: "Mise en ligne et maintenance de ce portfolio : site statique hébergé gratuitement sur GitHub Pages, publié automatiquement à chaque mise à jour, sans cookie ni traceur, avec un fichier security.txt pour le signalement de vulnérabilités."
 contexte: personnel
 cadre: "Projet personnel"
-periode: "Septembre 2026"
+periode: "Depuis septembre 2026"
 competences:
   - presence
+  - projet
   - devpro
 outils:
   - "Git"
@@ -61,8 +62,13 @@ pourquoi, et l'on peut revenir en arrière.
 ## Mon rôle
 
 J'ai défini le contenu, la structure et les exigences du site (sobriété, lisibilité,
-authenticité des informations). Je fais évoluer les fiches au fil de ma formation et je gère la
-publication et la mise à jour du site.
+authenticité des informations). J’ai choisi les expériences à mettre en avant. J’utilise une assistance IA pour trier mes archives, reformuler mes comptes rendus, adapter le code et publier les mises à jour.
+
+## Suivi d’une évolution
+
+En décembre 2026, le portfolio est passé de neuf à quinze fiches. Le travail a suivi trois étapes : écarter les énoncés sans production identifiable, relier chaque réalisation aux compétences concernées et vérifier que les pages générées restent accessibles.
+
+La [publication des six fiches sur GitHub Actions](https://github.com/Timothy-Valentin/timothy-valentin.github.io/actions/runs/50555727998) permet de retrouver le résultat du déploiement. L’[historique du dépôt](https://github.com/Timothy-Valentin/timothy-valentin.github.io/commits/main/) permet de comparer les versions.
 
 ## Bilan
 

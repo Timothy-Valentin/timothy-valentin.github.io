@@ -16,6 +16,8 @@ outils:
 ordre: 4
 ---
 
+[Voir le ticket simulé et le retour de la demandeuse · PDF, p. 2](/carnet-technique.pdf#page=2)
+
 ## Contexte
 
 **GLPI** est un logiciel libre français de gestion des services informatiques. Il répond à deux
