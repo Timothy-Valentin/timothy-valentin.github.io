@@ -27,7 +27,7 @@ export const GET: APIRoute = () => {
     <title>Veille technologique — Timothy Valentin</title>
   </head>
   <body>
-  <outline text="Veille — Passkeys et cybersécurité" title="Veille — Passkeys et cybersécurité">
+  <outline text="Veille — Agents IA et cybersécurité" title="Veille — Agents IA et cybersécurité">
 ${dossiers}
   </outline>
   </body>
