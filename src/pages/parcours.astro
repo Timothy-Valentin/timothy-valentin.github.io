@@ -1,5 +1,5 @@
 ---
-import { Plane, Users, Languages, ArrowRight, Briefcase, Download, ExternalLink, FileText, GraduationCap, Search } from '@lucide/astro';
+import { Mountain, Plane, Users, Languages, ArrowRight, Briefcase, Download, ExternalLink, FileText, GraduationCap, Search } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import { SITE } from '@/config/site';
@@ -36,7 +36,7 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
   <PageHeader
     eyebrow="Parcours"
     title="Une reconversion vers l'informatique"
-    intro="Après un DEUST puis une licence Métiers de la forme, je suis passé de la préparation physique à l’administration des systèmes et des réseaux. J’ai gardé du coaching le goût du travail en équipe et l’habitude de commencer par écouter."
+    intro="Le sport et l’informatique me passionnent depuis longtemps. J’ai commencé par un DEUST puis une licence Métiers de la forme. En fin de licence, j’avais le sentiment de moins progresser, même si certains sujets, comme la rééducation après une blessure aux ligaments croisés, me passionnaient toujours. J’ai alors décidé de donner sa chance à mon autre passion."
   >
     {
       SITE.cv && (
@@ -61,19 +61,28 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
     <section class="mt-12" id="motivations" aria-labelledby="motivation-title">
       <h2 class="h2" id="motivation-title">Ce qui me motive</h2>
       <div class="motives">
-        <div class="team">
-          <h3><Users size={22} aria-hidden="true"/>Réfléchir à plusieurs</h3>
-          <p>Ce que j’aime dans un projet d’équipe, c’est le moment où quelqu’un pose une question qui change notre façon de voir le problème. En confrontant nos idées, on explore des pistes auxquelles je n’aurais pas pensé seul. Sur les projets de longue durée, les idées qui émergent au fil des échanges m’aident à rester motivé.</p>
-          <p>En BTS, je m’intéresse spontanément à ce que font mes camarades. Quand quelqu’un bloque, je lui demande s’il veut qu’on regarde ensemble. C’est un réflexe que j’ai gardé de mes années de coaching.</p>
+        <div class="curiosity">
+          <h3><Search size={22} aria-hidden="true"/>Ce qui me plaît en informatique</h3>
+          <p>Quand une technologie m’intrigue, j’aime aller au fond des choses. Avec Graylog, par exemple, voir apparaître un message dans la console m’a amené à me poser une autre question. Comment savoir si certains messages ont été perdus en chemin ? C’est ce que j’aime en informatique. Chaque réponse ouvre une nouvelle piste à explorer.</p>
+          <p>Je m’intéresse à la cybersécurité depuis l’enfance. C’est le domaine qui m’attire le plus aujourd’hui. Je veux aussi approfondir le cloud et les infrastructures avant de choisir une spécialité.</p>
+          <a class="link" href={url('realisations/centralisation-logs-graylog-opensearch/#ce-que-mon-test-en-udp-démontre')}>Ce que mon test en UDP démontre <ArrowRight class="inline size-4" aria-hidden="true"/></a>
+        </div>
+        <div id="equipe">
+          <h3><Users size={22} aria-hidden="true"/>Écouter avant de décider</h3>
+          <p>J’aime prendre la décision finale quand le groupe me confie ce rôle. Avant de trancher, je demande à chacun comment il aborderait le problème et pourquoi. Il suffit parfois d’une question d’un camarade pour que je revoie ma première idée. Sur un projet qui dure, ces échanges me donnent aussi envie de continuer.</p>
+          <p>De mes années de coaching, j’ai gardé le réflexe de m’intéresser à ce que font les autres. En BTS, si un camarade semble bloqué, je lui demande d’abord s’il a envie qu’on cherche ensemble.</p>
           <a class="link" href={url('realisations/installation-glpi-ubuntu/#suivi-dune-demande')}>Mon travail en binôme sur GLPI <ArrowRight class="inline size-4" aria-hidden="true"/></a>
         </div>
-        <div>
-          <h3><Plane size={22} aria-hidden="true"/>Une passion pour l’aérospatial</h3>
-          <p>Depuis l’enfance, je m’intéresse à l’aérospatial, avec un faible pour les avions de chasse et les hélicoptères. Aujourd’hui, j’aimerais découvrir comment les équipes informatiques protègent les réseaux et les services dont dépendent les métiers de l’aéronautique.</p>
+        <div id="aerospatial">
+          <h3><Plane size={22} aria-hidden="true"/>De Francazal aux Pyrénées</h3>
+          <p>Enfant, je rêvais de devenir pilote de chasse. J’ai assisté à plusieurs meetings aériens, notamment à Francazal, près de chez moi. Mais mon souvenir le plus marquant de l’aéronautique, c’est en montagne que je l’ai vécu.</p>
+          <p>Un jour, alors que j’étais seul près d’un lac des Pyrénées, un hélicoptère s’est posé tout près de moi. Il apportait des poissons pour repeupler le lac. J’ai longuement discuté avec le pilote et, pendant un temps, j’ai sérieusement envisagé de faire son métier.</p>
+          <p>Aujourd’hui, j’aimerais réunir mes deux centres d’intérêt en travaillant sur la sécurité des infrastructures informatiques du secteur aérospatial.</p>
         </div>
-        <div>
-          <h3><Languages size={22} aria-hidden="true"/>L’anglais au fil des voyages</h3>
-          <p>J’ai un niveau intermédiaire en anglais et je peux tenir une conversation avec des personnes de différentes nationalités. Mes voyages m’ont amené dans plusieurs pays anglophones. J’ai particulièrement aimé mon séjour à Manchester, en Angleterre. J’aime apprendre, et pouvoir échanger avec de nouvelles personnes me donne envie de continuer à progresser en anglais.</p>
+        <div class="interests">
+          <div><h3><Languages size={22} aria-hidden="true"/>L’anglais au fil des voyages</h3>
+          <p>J’ai un niveau intermédiaire en anglais et je peux tenir une conversation avec des personnes de différentes nationalités. Mes voyages m’ont amené dans plusieurs pays anglophones. J’ai particulièrement aimé mon séjour à Manchester, en Angleterre. J’aime apprendre, et pouvoir échanger avec de nouvelles personnes me donne envie de continuer à progresser en anglais.</p></div>
+          <div><h3><Mountain size={22} aria-hidden="true"/>En montagne et à moto</h3><p>J’aime découvrir de nouvelles disciplines. En montagne, j’ai notamment gravi l’Aneto et le Vignemale et pratiqué le bivouac hivernal. À moto, j’aime autant la route et le circuit que l’enduro et le motocross. Plus récemment, j’ai découvert la boxe anglaise, qui me demande autant de concentration que d’effort physique.</p></div>
         </div>
       </div>
     </section>
@@ -180,8 +189,8 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
 </BaseLayout>
 
 <style>
-.motives{display:grid;grid-template-columns:1fr 1.08fr;gap:1.35rem 2rem;margin-top:1.4rem}
-.motives .team{grid-row:span 2;background:var(--bg-soft);border-radius:1.15rem;padding:clamp(1.2rem,3vw,2rem);align-self:stretch}
+.motives{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1.4rem}
+.motives .interests{display:grid;align-content:start;gap:1.55rem}.motives .curiosity,#aerospatial{background:var(--bg-soft);border-radius:1.15rem;padding:clamp(1.2rem,2.4vw,1.65rem);align-self:start}
 .motives h3{display:flex;align-items:center;gap:.65rem;color:var(--brand-2);font-size:1.12rem;font-weight:720;line-height:1.3}
 .motives h3 :global(svg){flex:none}
 .motives p{line-height:1.65;margin-top:.7rem;font-size:.96rem}
