@@ -20,11 +20,10 @@ export const SITE = {
   /** Chemin du CV dans /public (ex. 'cv-timothy-valentin.pdf'), ou null tant qu'il n'est pas prêt. */
   cv: 'cv-timothy-valentin.pdf' as string | null,
   recherche: [
-    'Stage de 2e année de BTS SIO',
-    'Alternance en cybersécurité pour la rentrée 2027 (SOC, administration systèmes et réseaux sécurisés)',
+    'Alternance en cybersécurité à Toulouse dès septembre 2027 (SOC, administration systèmes et réseaux sécurisés)',
   ],
   /** Version courte de la recherche, pour les pastilles de l'accueil. */
-  rechercheCourte: ['Stage de 2e année', 'Alternance en cybersécurité — rentrée 2027'],
+  rechercheCourte: ['Alternance · Toulouse · Septembre 2027'],
 };
 
 export const NAV = [

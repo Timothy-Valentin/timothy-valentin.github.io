@@ -36,7 +36,7 @@ export const EXPERIENCES: Etape[] = [
     titre: 'Stage de 1re année — Ministère de la Justice (DIT)',
     lieu: 'Toulouse (Jolimont)',
     periode: 'Mai – juin 2026 · 5 semaines',
-    detail: 'Recueil des besoins et proposition d’infrastructure pour un bâtiment judiciaire, soutenance devant un jury de spécialistes, maquette physique et résolution de pannes réseau.',
+    detail: 'Recueil des besoins et proposition d’infrastructure pour un bâtiment judiciaire fictif à partir d’entretiens réels, soutenance devant un jury de spécialistes, maquette physique et résolution de pannes réseau.',
     fiche: 'deploiement-reseau-nouveau-batiment-justice',
     rapport: 'documents/rapport-de-stage-ministere-justice.pdf',
   },
