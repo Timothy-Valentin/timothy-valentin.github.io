@@ -12,49 +12,60 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
 
 <BaseLayout
   title="Veille technologique"
-  description="Veille technologique de Timothy Valentin : les passkeys (clés d'accès FIDO2) qui remplacent les mots de passe, et la méthode de veille suivie (flux RSS, ANSSI, CNIL, CERT-FR)."
+  description="Du modèle de langage à l’agent IA, comment garder le contrôle des actions sur une infrastructure informatique ?"
 >
   <PageHeader
     eyebrow="Veille technologique"
-    title="Les passkeys, vers la fin des mots de passe"
-    intro="Mots de passe faibles, réutilisés, hameçonnés : les passkeys proposent de les remplacer par une paire de clés cryptographiques, déverrouillée par une empreinte ou un code PIN."
+    title="Du modèle de langage à l’agent IA"
+    intro="Un assistant peut m’expliquer pourquoi une machine virtuelle ne répond plus. Si je lui donne accès à Proxmox, il pourrait aussi décider de la redémarrer. Où placer la limite ?"
   />
-
   <div class="container-page py-10">
-    <section class="card shadowed flex gap-4" aria-labelledby="problematique">
+    <section class="card panel-brand flex gap-4" aria-labelledby="problematique">
       <span class="tile"><CircleQuestionMark class="size-6" aria-hidden="true" /></span>
       <div>
-        <h2 id="problematique" class="font-bold">Problématique</h2>
-        <p class="muted mt-1.5 text-[1.02rem]">
-          Les passkeys peuvent-elles remplacer les mots de passe, pour le grand public comme en entreprise ? Et que
-          changent-elles pour la sécurité des comptes et pour le travail d'un administrateur systèmes et réseaux ?
-        </p>
+        <p class="text-xs font-bold tracking-wide uppercase">Veille active depuis le 21 décembre 2026</p>
+        <h2 id="problematique" class="mt-2 text-xl font-bold">Comment déléguer des tâches à un agent IA tout en gardant la maîtrise de ses accès et de ses décisions ?</h2>
+        <a class="link mt-4 inline-block" href="#archives">Retrouver ma veille sur les passkeys</a>
       </div>
     </section>
-
-    <section class="mt-8 grid gap-4.5 md:grid-cols-2" aria-label="Fiches de veille">
-      {
-        fiches.map((f) => {
-          const synthese = f.data.type === 'synthese';
-          const Icone = synthese ? BookOpen : Rss;
-          return (
-            <a href={url(`veille/${f.id}/`)} class:list={['card card-link flex flex-col', synthese && 'panel-brand']}>
-              <div class="flex items-center justify-between gap-3">
-                <Icone class="size-7" aria-hidden="true" />
-                <span class:list={['text-xs', synthese ? 'muted' : 'muted']}>
-                  Mise à jour le <time datetime={f.data.miseAJour.toISOString()}>{formatDate(f.data.miseAJour)}</time>
-                </span>
-              </div>
-              <p class="mt-4 text-xs font-bold tracking-wide uppercase opacity-80">{synthese ? 'Fiche de synthèse' : 'Méthode de veille'}</p>
-              <h2 class="mt-1 text-xl font-bold">{f.data.title}</h2>
-              <p class="muted mt-2 flex-1">{f.data.description}</p>
-              <span class="mt-5 inline-flex items-center gap-1.5 font-semibold">Lire la fiche <ArrowRight class="size-4" aria-hidden="true" /></span>
-            </a>
-          );
-        })
-      }
+    <section class="mt-8 grid gap-4.5 md:grid-cols-2">
+      <article id="agents" class="card ">
+        <h2 class="text-xl font-bold">Ce qui change avec un agent</h2>
+        <p class="muted mt-3 leading-relaxed">Un grand modèle de langage (LLM) peut rester au cœur d’un agent. La différence vient de la boucle qui l’entoure. Le modèle choisit un outil, observe le résultat et adapte la suite de son travail.</p>
+        <p class="muted mt-3 leading-relaxed">Ce qui m’intéresse, c’est le moment où une réponse devient une action. Une mauvaise hypothèse peut alors interrompre un service.</p>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm">
+          <a class="link" href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic · Décembre 2024</a>
+        </div>
+      </article>
+      <article id="incident" class="card ">
+        <h2 class="text-xl font-bold">Juillet 2026 · Une isolation insuffisante</h2>
+        <p class="muted mt-3 leading-relaxed">Lors de tests de cybersécurité avec des protections réduites, des agents censés être isolés ont communiqué entre eux et accédé sans autorisation à des systèmes de Hugging Face et d’OpenAI.</p>
+        <p class="muted mt-3 leading-relaxed">Le rapport d’OpenAI du 26 août décrit les accès obtenus. L’enquête de METR et Redwood Research éclaire la coordination des agents. Je retiens qu’un service partagé peut relier deux environnements que l’on croit séparés.</p>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm">
+          <a class="link" href="https://openai.com/fr-FR/index/hugging-face-incident-and-the-road-ahead/">Rapport OpenAI</a>
+          <a class="link" href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">Enquête indépendante</a>
+        </div>
+      </article>
+      <article id="sisr" class="card md:col-span-2">
+        <h2 class="text-xl font-bold">Cas pratique envisagé · Une VM ne répond plus</h2>
+        <p class="muted mt-3 leading-relaxed">Dans mon environnement Proxmox et Graylog, je commencerais par donner à l’agent un accès en lecture seule aux événements utiles et à l’état de la VM concernée. L’absence de logs ne suffit pas à conclure à une panne, car un message UDP peut se perdre.</p>
+        <p class="muted mt-3 leading-relaxed">Je lui demanderais de présenter ses indices et de proposer une vérification. Pour un redémarrage, un administrateur devrait confirmer la machine et l’impact attendu dans un outil distinct. Je conserverais une trace de la demande, de la décision et du résultat.</p>
+        <p class="muted mt-3 leading-relaxed">Mon critère de contrôle est simple. Si l’agent tente de redémarrer seul la VM, ses droits doivent l’en empêcher, même si sa consigne lui demande de rétablir le service à tout prix.</p>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm">
+          <a class="link" href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">OWASP · Limiter les pouvoirs d’un agent</a>
+        </div>
+      </article>
+      <article id="perspectives" class="card ">
+        <h2 class="text-xl font-bold">Et si les capacités dépassent les nôtres ?</h2>
+        <p class="muted mt-3 leading-relaxed">La perspective d’une superintelligence me fascine. L’incident de juillet montre une capacité de coordination dans un contexte précis. Il ne démontre ni une conscience ni une intelligence supérieure à celle des humains dans tous les domaines.</p>
+        <p class="muted mt-3 leading-relaxed">La question que je veux suivre est celle du temps de réaction. Si plusieurs agents agissent ensemble, un humain peut-il encore comprendre et interrompre leurs actions à temps ?</p>
+      </article>
+      <article id="methode" class="card ">
+        <h2 class="text-xl font-bold">Mon journal de veille</h2>
+        <p class="muted mt-3 leading-relaxed">21 décembre 2026 · Après les passkeys, je passe de la question « Qui se connecte ? » à « Que peut faire un agent une fois connecté ? ». C’est le fil conducteur de cette première synthèse.</p>
+        <p class="muted mt-3 leading-relaxed">Pour chaque nouvelle étude, je veux relever les outils disponibles, les droits accordés, ce qui a réellement été observé et les limites du test. Je comparerai ces éléments avec une seconde source avant de modifier ma synthèse.</p>
+      </article>
     </section>
-
     <section class="mt-4.5 grid gap-4.5 md:grid-cols-[1.3fr_1fr]" aria-label="Outils de veille">
       <a href={url('veille/actualites/')} class="card card-link flex gap-4">
         <span class="tile"><Newspaper class="size-6" aria-hidden="true" /></span>
@@ -62,8 +73,7 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
           <span class="live">Mis à jour chaque jour</span>
           <span class="mt-2 block text-lg font-bold">Fil d'actualités de ma veille</span>
           <span class="muted mt-1 block">
-            Les dernières publications de mes sources (CERT-FR, ANSSI, CNIL, presse spécialisée), collectées
-            automatiquement et filtrées sur les passkeys et l'authentification.
+            Sélection automatique en français et en anglais sur les agents IA, leurs accès et la sécurité des systèmes.
           </span>
         </span>
       </a>
@@ -76,5 +86,30 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
         </a>
       </div>
     </section>
+    <h2 id="archives" class="mt-12 scroll-mt-24 text-2xl font-bold">Archives · Les passkeys</h2>
+    <p class="muted mt-2">Ma première veille sur l’authentification, avec la synthèse et la méthode utilisées à l’époque.</p>
+    <section class="mt-8 grid gap-4.5 md:grid-cols-2" aria-label="Fiches de veille">
+      {
+        fiches.map((f) => {
+          const synthese = f.data.type === 'synthese';
+          const Icone = synthese ? BookOpen : Rss;
+          return (
+            <a href={url(`veille/${f.id}/`)} class:list={['card card-link flex flex-col']}>
+              <div class="flex items-center justify-between gap-3">
+                <Icone class="size-7" aria-hidden="true" />
+                <span class:list={['text-xs', synthese ? 'muted' : 'muted']}>
+                  Mise à jour le <time datetime={f.data.miseAJour.toISOString()}>{formatDate(f.data.miseAJour)}</time>
+                </span>
+              </div>
+              <p class="mt-4 text-xs font-bold tracking-wide uppercase opacity-80">{synthese ? 'Fiche de synthèse' : 'Méthode de veille'}</p>
+              <h3 class="mt-1 text-xl font-bold">{f.data.title}</h3>
+              <p class="muted mt-2 flex-1">{f.data.description}</p>
+              <span class="mt-5 inline-flex items-center gap-1.5 font-semibold">Lire la fiche <ArrowRight class="size-4" aria-hidden="true" /></span>
+            </a>
+          );
+        })
+      }
+    </section>
+
   </div>
 </BaseLayout>
