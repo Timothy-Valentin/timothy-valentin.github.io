@@ -1,14 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import {
-  ArrowRight, Award, BookOpen, Download, FileText, GraduationCap, Landmark, Mail, MapPin, Network, Newspaper, Server, ShieldCheck,
+  ArrowRight, ArrowUpRight, BookOpen, Download, FileText, GraduationCap, Landmark, Mail, Network, Newspaper, Server, ShieldCheck, Database, Monitor, Search, Activity,
 } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import RealisationCard from '@/components/RealisationCard.astro';
 import BrandIcon from '@/components/BrandIcon.astro';
 import { SITE } from '@/config/site';
-import { BLOCS, COMPETENCE_IDS } from '@/config/referentiel';
-import { EXPERIENCES, SEMAINES_STAGE_INFO } from '@/config/parcours';
+import { BLOCS } from '@/config/referentiel';
+import { EXPERIENCES } from '@/config/parcours';
 import { url } from '@/utils/url';
 
 const realisations = (await getCollection('realisations', ({ data }) => !data.draft)).sort(
@@ -18,10 +17,28 @@ const veille = (await getCollection('veille', ({ data }) => !data.draft)).sort((
 const synthese = veille.find((v) => v.data.type === 'synthese');
 
 const couvertes = new Set(realisations.flatMap((r) => r.data.competences as string[]));
-const nbCouvertes = COMPETENCE_IDS.filter((c) => couvertes.has(c)).length;
-const bloc1 = BLOCS[0].competences.filter(c => couvertes.has(c.id));
-const selection = ['centralisation-', 'deploiement-', 'reseau-', 'installation-glpi-', 'filtrage-', 'messagerie-']
-  .flatMap(prefix => realisations.filter(r => r.id.startsWith(prefix)));
+const projects = [
+  { id: 'deploiement-reseau-nouveau-batiment-justice', icon: Landmark, tag: 'Stage · Ministère de la Justice',
+    title: 'Quatre pannes sur une maquette réseau',
+    body: 'La passerelle répondait, mais les serveurs restaient injoignables. En corrigeant le masque du poste de /24 à /26, j’ai rétabli la communication entre VLAN.',
+    tools: 'TCP/IP   ·   VLAN   ·   PuTTY' },
+  { id: 'centralisation-logs-graylog-opensearch', icon: Activity, tag: 'Supervision · Laboratoire',
+    title: 'Des journaux Linux consultables dans Graylog',
+    body: 'J’ai identifié pourquoi MongoDB redémarrait en boucle, puis vérifié la collecte avec un message de test. Un compte en lecture seule permet de consulter les journaux.',
+    tools: 'Graylog   ·   Docker   ·   OpenSearch' },
+  { id: 'reseau-entreprise-proxmox-ad-pfsense', icon: Server, tag: 'Systèmes · Laboratoire',
+    title: 'Un domaine Windows sous Proxmox',
+    body: 'J’ai configuré Active Directory, DNS et DHCP derrière pfSense. J’ai contrôlé l’adressage et la résolution de noms depuis des postes Windows et Ubuntu.',
+    tools: 'AD DS   ·   GPO   ·   pfSense' },
+].filter(project => realisations.some(r => r.id === project.id));
+const steps = [
+  { name: 'Rsyslog', icon: Monitor, title: 'Collecter les événements',
+    text: 'Sur Ubuntu, Rsyslog transmet les journaux du poste au serveur via Syslog UDP sur le port 1514.' },
+  { name: 'Graylog', icon: Search, title: 'Identifier le service concerné',
+    text: 'Graylog regroupe les messages dans un flux dédié. Un extracteur isole le nom du service pour faciliter les recherches.' },
+  { name: 'OpenSearch', icon: Database, title: 'Indexer et limiter le stockage',
+    text: 'OpenSearch indexe les messages. Dans Graylog, j’ai configuré une rotation à 2 Gio avec six index conservés au maximum.' },
+];
 const stage = EXPERIENCES[0];
 
 const competences = [
@@ -44,81 +61,59 @@ const competences = [
 ---
 
 <BaseLayout>
-  <!-- Présentation -->
-  <section class="hero">
-    <div class="container-page grid items-center gap-12 py-14 md:grid-cols-[1.25fr_0.9fr] md:py-20">
+  <section class="hero" aria-labelledby="name">
+    <div class="container-page intro">
       <div>
-        <p class="eyebrow">{SITE.role}</p>
-        <h1 class="h1 mt-3">Infrastructures et cybersécurité défensive.</h1>
-        <p class="lead mt-5 max-w-[34em]">
-          Après une première expérience de coach sportif, je me forme à l’administration des systèmes et des réseaux. De la recherche de pannes en stage à l’analyse de journaux avec Graylog, je veux comprendre comment protéger les services dont dépendent les utilisateurs.
-        </p>
-        <p class="mt-7 text-sm font-bold">Je recherche</p>
-        <ul class="mt-2 flex flex-wrap gap-2.5">{SITE.rechercheCourte.map((r) => <li class="seek">{r}</li>)}</ul>
-        <div class="mt-8 flex flex-wrap gap-2.5">
-          <a href={url('realisations/')} class="btn btn-primary">Voir mes réalisations <ArrowRight class="size-4" aria-hidden="true" /></a>
-          <a href={url('e5/')} class="btn btn-ghost">Jury BTS · E5</a>
-          {SITE.cv && <a href={url(SITE.cv)} download class="btn btn-ghost"><Download class="size-4" aria-hidden="true" /> CV · PDF</a>}
+        <p class="availability">{SITE.rechercheCourte[0]}</p>
+        <h1 id="name">{SITE.author}</h1>
+        <p class="specialty">Systèmes, réseaux et cybersécurité défensive</p>
+        <p class="muted bio">En deuxième année de BTS SIO SISR près de Toulouse, je cherche une alternance pour superviser et sécuriser des infrastructures. Mon stage au ministère de la Justice m’a appris à partir des besoins des utilisateurs pour concevoir et dépanner un réseau.</p>
+        <div class="flex flex-wrap gap-3">
+          {SITE.cv && <a class="btn btn-primary" href={url(SITE.cv)}><Download size={17} aria-hidden="true"/> Consulter mon CV · PDF</a>}
+          <a class="btn btn-ghost" href="#t-realisations">Mes projets <ArrowRight size={17} aria-hidden="true"/></a>
+        </div>
+        <div class="quick">
+          <a href={'mailto:'+SITE.email}><Mail size={16} aria-hidden="true"/> M’écrire</a>
+          {SITE.linkedin && <a href={SITE.linkedin.url} rel="me noopener">LinkedIn <ArrowUpRight size={15} aria-hidden="true"/></a>}
+          <a href={url('e5/')}>Jury BTS · E5 <ArrowRight size={15} aria-hidden="true"/></a>
         </div>
       </div>
-
-      <aside class="card shadowed p-6" aria-label="En bref">
-        <div class="flex items-center gap-3.5 border-b border-[var(--line)] pb-5">
-          <span class="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-[#1e3a70] to-[#2f5fb3] text-xl font-bold text-white">TV</span>
-          <div>
-            <p class="font-bold">{SITE.author}</p>
-            <p class="muted text-sm">BTS SIO SISR · 2025 – 2027</p>
-          </div>
+      <aside class="lab" aria-labelledby="lab-heading">
+        <p class="micro"><Activity size={17} aria-hidden="true"/> Laboratoire · Graylog</p>
+        <h2 id="lab-heading">Le parcours d’un journal Linux</h2>
+        <div class="nodes" role="group" aria-label="Étapes de la collecte">
+          {steps.map((step,i)=><button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'node-'+i} data-log-step={i}>
+            <span><step.icon size={23} aria-hidden="true"/></span>{step.name}
+          </button>)}
         </div>
-        <a lang="en" class="mt-4 inline-block text-sm font-bold text-[var(--brand-2)] underline underline-offset-4" href={url('en/')}>English profile &amp; projects →</a>
-        <ul class="mt-5 space-y-4 text-[0.95rem]">
-          <li class="flex gap-3">
-            <span class="tile tile-sm"><MapPin class="size-[1.05rem]" aria-hidden="true" /></span>
-            <span>Lycée Henri Matisse<span class="muted block text-sm">Cugnaux (31), près de Toulouse</span></span>
-          </li>
-          <li class="flex gap-3">
-            <span class="tile tile-sm"><Landmark class="size-[1.05rem]" aria-hidden="true" /></span>
-            <span>Stage au Ministère de la Justice<span class="muted block text-sm">DIT, Toulouse · mai – juin 2026</span></span>
-          </li>
-          <li class="flex gap-3">
-            <span class="tile tile-sm"><Award class="size-[1.05rem]" aria-hidden="true" /></span>
-            <span>Introduction to Cybersecurity<span class="muted block text-sm">Cisco Networking Academy</span></span>
-          </li>
-        </ul>
-        {
-          stage.rapport && (
-            <a href={url(stage.rapport)} class="btn btn-ghost mt-5 w-full justify-center">
-              <FileText class="size-4" aria-hidden="true" /> Rapport de stage (PDF)
-            </a>
-          )
-        }
+        <div class="explain" aria-live="polite">
+          {steps.map((step,i)=><div id={'node-'+i} hidden={i!==0}>
+            <h3><span>0{i+1} / 03</span> {step.title}</h3>
+            <p>{step.text}</p>
+          </div>)}
+        </div>
+        <a class="lab-link" href={url('realisations/centralisation-logs-graylog-opensearch/')}>Explorer le projet Graylog <ArrowRight size={17} aria-hidden="true"/></a>
       </aside>
     </div>
   </section>
-
-  <!-- Chiffres clés -->
-  <div class="container-page">
-    <ul class="relative -mt-8 grid grid-cols-2 gap-3.5 md:grid-cols-4" aria-label="Chiffres clés">
-      <li class="stat"><b>{realisations.length}</b><span>réalisations documentées</span></li>
-      <li class="stat"><b>{nbCouvertes} / {COMPETENCE_IDS.length}</b><span>compétences du référentiel illustrées</span></li>
-      <li class="stat"><b>{bloc1.length} / {BLOCS[0].competences.length}</b><span>compétences du bloc 1 illustrées</span></li>
-      <li class="stat"><b>{SEMAINES_STAGE_INFO} sem.</b><span>de stage au Ministère de la Justice</span></li>
-    </ul>
-  </div>
-
-  <!-- Réalisations -->
-  <section class="section container-page" aria-labelledby="t-realisations">
+  <section class="container-page focus-projects" aria-labelledby="t-realisations">
     <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="eyebrow">Réalisations</p>
-        <h2 id="t-realisations" class="h2 mt-1.5">Ce que j'ai réalisé</h2>
-        <p class="muted mt-2 max-w-2xl">En stage, en formation et en autonomie. Chaque fiche détaille le contexte, la démarche, le résultat et les compétences mobilisées.</p>
-      </div>
-      <a href={url('realisations/')} class="btn btn-ghost">Toutes les réalisations ({realisations.length}) <ArrowRight class="size-4" aria-hidden="true" /></a>
+      <div><p class="eyebrow">Projets à découvrir</p><h2 class="h2 mt-1.5" id="t-realisations">Du diagnostic à la supervision</h2></div>
+      <a class="link inline-flex gap-2 items-center" href={url('realisations/')}><span>Toutes les réalisations</span> ({realisations.length}) <ArrowRight size={17} aria-hidden="true"/></a>
     </div>
-    <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-      {selection.map((r) => <li><RealisationCard r={r} /></li>)}
+    <ul class="showcase">
+      {projects.map(p=><li><a class="card card-link project" href={url('realisations/'+p.id+'/')}>
+        <div class="cap"><p.icon size={20} aria-hidden="true"/><span>{p.tag}</span></div>
+        <h3>{p.title}</h3><p class="muted">{p.body}</p>
+        <div class="stack">{p.tools}<ArrowUpRight size={18} aria-hidden="true"/></div>
+      </a></li>)}
     </ul>
+    <div class="evidence">
+      <h3><FileText size={18} aria-hidden="true"/> Dossier BTS</h3>
+      <a href={url('e5/')}>Tableau E5</a>
+      {stage.rapport && <a href={url(stage.rapport+'#page=22')}>Diagnostics du stage · PDF, p. 22</a>}
+      <a href={url('carnet-technique.pdf')}>Carnet technique · PDF</a>
+    </div>
   </section>
 
   <!-- Compétences -->
@@ -166,8 +161,10 @@ const competences = [
         <h2 id="t-parcours" class="h2 mt-1.5">Une reconversion vers l'informatique</h2>
         <p class="muted mt-2 max-w-2xl">Après un DEUST puis une licence Métiers de la forme, je me suis orienté vers l'administration des systèmes et des réseaux.</p>
       </div>
+      <div class="flex flex-wrap gap-3 items-center">
+      <a class="link text-sm" href={url('en/')} lang="en">English profile &amp; projects →</a>
       <a href={url('parcours/')} class="btn btn-ghost">Tout le parcours <ArrowRight class="size-4" aria-hidden="true" /></a>
-    </div>
+    </div></div>
     <ol class="mt-7 grid gap-4 md:grid-cols-3">
       <li class="etape actuelle">
         <span class="tile"><GraduationCap class="size-6" aria-hidden="true" /></span>
@@ -175,7 +172,7 @@ const competences = [
       </li>
       <li class="etape">
         <span class="tile"><Landmark class="size-6" aria-hidden="true" /></span>
-        <div><p class="font-bold">Stage — Ministère de la Justice</p><p class="muted text-sm">DIT, Toulouse · {stage.periode}</p></div>
+        <div><p class="font-bold">Stage — Ministère de la Justice</p><p class="muted text-sm"><span>DIT, Toulouse</span> · <span>{stage.periode}</span></p></div>
       </li>
       <li class="etape">
         <span class="tile"><GraduationCap class="size-6" aria-hidden="true" /></span>
@@ -225,3 +222,59 @@ const competences = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const nodes = document.querySelectorAll<HTMLButtonElement>('[data-log-step]');
+  nodes.forEach(button => button.addEventListener('click', () => {
+    for (const node of nodes) {
+      const current = node === button;
+      node.setAttribute('aria-pressed',String(current));
+      const panel = document.getElementById(node.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !current;
+    }
+  }));
+</script>
+<style>
+  .intro {display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding-block:clamp(2.4rem,5vw,4.6rem)}
+  .availability,.micro,.quick,.quick a,.cap,.lab-link,.stack,.evidence,.evidence h3{display:flex;align-items:center;gap:.55rem}
+  .availability{font-size:.87rem;font-weight:700;color:var(--ok)}
+  .availability:before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px var(--ok-soft);margin-inline:5px}
+  h1{font-size:clamp(2.35rem,5.1vw,3.98rem);letter-spacing:-.055em;font-weight:800;line-height:1.08;margin:1.2rem 0 .72rem}
+  .specialty{font-size:clamp(1.14rem,2.1vw,1.52rem);font-weight:650;line-height:1.27;letter-spacing:-.025em;color:var(--brand-2);max-width:28rem;text-wrap:balance}
+  .bio{font-size:1.025rem;line-height:1.68;margin:1.2rem 0 1.65rem;max-width:54ch}
+  .quick{flex-wrap:wrap;gap:.65rem 1.25rem;font-size:.88rem;margin-top:1.25rem;font-weight:650}
+  .quick a:hover,.lab-link:hover,.evidence a:hover{text-decoration:underline;text-underline-offset:4px}
+  .lab{color:#f5faff;background:radial-gradient(ellipse at 87% 2%,#204c66,transparent 58%),#102442;border-radius:1.45rem;padding:clamp(1.2rem,2.5vw,2rem);box-shadow:0 18px 45px -22px #0f244080;min-width:0}
+  .micro{color:#8ce4d9;font-size:.76rem;letter-spacing:.115em;text-transform:uppercase;font-weight:700}
+  .lab h2{font-size:clamp(1.3rem,2vw,1.6rem);font-weight:700;letter-spacing:-.035em;margin-top:.7rem;line-height:1.22}
+  .nodes{display:grid;grid-template-columns:repeat(3,1fr);margin:1.35rem -.45rem;position:relative}
+  .nodes:before{content:'';position:absolute;inset:26px 16.66% auto;border-top:1px dashed #7ba0ba}
+  .nodes button{display:grid;min-width:0;justify-items:center;position:relative;cursor:pointer;gap:.4rem;font-size:.8rem;font-weight:600;color:#c4d6eb;border-radius:10px}
+  .nodes button span{display:grid;place-items:center;width:53px;height:53px;border-radius:15px;background:#1a3756;border:1px solid #57809e}
+  .nodes button[aria-pressed=true],.lab-link,.explain h3 span{color:#8ce4d9}
+  .nodes button[aria-pressed=true] span{color:#102442;background:#8ce4d9;border-color:#8ce4d9}
+  .nodes button:hover span{border-color:white}
+  .lab :focus-visible{outline:3px solid white;outline-offset:3px}
+  .explain{display:grid;padding:1rem;background:#081c35aa;border-radius:14px;border:1px solid #ffffff20}
+  .explain>div{grid-area:1/1}
+  .explain>div[hidden]{display:block;visibility:hidden}
+  .explain h3{font-weight:700;font-size:.96rem;line-height:1.4}
+  .explain h3 span{font-size:.76rem;display:inline-block;margin-right:.45rem}
+  .explain p{color:#cfdded;font-size:.9rem;line-height:1.52;margin-top:.42rem}
+  .lab-link{margin-top:1.2rem;font-size:.9rem;font-weight:650;width:fit-content}
+  .focus-projects{padding-top:3rem}
+  #t-realisations{scroll-margin-top:7rem}
+  .showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.5rem 0 1rem}
+  .project{height:100%;display:flex;flex-direction:column;gap:.9rem}
+  .project h3{font-size:1.27rem;letter-spacing:-.025em;line-height:1.26;font-weight:750;text-wrap:balance}
+  .project .muted{font-size:.95rem;line-height:1.62;margin-bottom:.6rem}
+  .cap,.stack{font-size:.82rem;font-weight:700;color:var(--brand-2)}
+  .stack{justify-content:space-between;margin-top:auto;border-top:1px solid var(--line);padding-top:.95rem}
+  .evidence{background:var(--bg-soft);padding:1.1rem 1.4rem;border-radius:1rem;flex-wrap:wrap;gap:.85rem 1.7rem;font-size:.9rem;font-weight:650}
+  .evidence h3{margin-right:auto}.evidence a{color:var(--brand-2)}
+  @media(max-width:900px){.intro,.showcase{grid-template-columns:1fr}.bio,.specialty{max-width:62ch}.lab{max-width:39rem}.evidence h3{width:100%}}
+  @media(max-width:470px){.evidence{align-items:flex-start;flex-direction:column}.nodes button{font-size:.71rem}.intro .btn{font-size:.87rem;padding-inline:.77rem}.quick{gap:.65rem .95rem}.lab{padding:1.1rem}.availability{font-size:.79rem}}
+  .etape{display:flex;align-items:flex-start;gap:.85rem;padding-top:1.1rem;border-top:2px solid var(--line)}
+  .actuelle{border-color:var(--brand-2)}.badge-encours{font-size:.76rem;color:var(--ok);font-weight:600}
+  @media print{.lab{display:none}.intro,.showcase{display:block}.project{break-inside:avoid}}
+</style>
