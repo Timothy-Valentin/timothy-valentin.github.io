@@ -67,9 +67,32 @@ const tags = (id:string) => Object.entries(domains).filter(([,ids])=>ids.include
       </a>
     </div>
 
+    <dialog id="reader" aria-labelledby="reader-title">
+      <div class="reader-head">
+        <span id="position"></span>
+        <button type="button" class="icon-btn" id="dismiss" autofocus><span aria-hidden="true">×</span></button>
+      </div>
+      <div id="reader-body" aria-live="polite" aria-atomic="true">
+        <p id="reader-context" class="muted"></p>
+        <h2 id="reader-title"></h2>
+        <div class="finding">
+          <h3 id="reader-label"></h3>
+          <p id="reader-outcome"></p>
+        </div>
+        <ul class="flex flex-wrap gap-2" id="reader-tools"></ul>
+        <div class="reader-links">
+          <a id="reader-proof" class="btn btn-primary"></a>
+          <a id="reader-full" class="link"></a>
+        </div>
+      </div>
+      <div class="reader-nav">
+        <button type="button" id="previous" class="filtre"></button>
+        <button type="button" id="next" class="filtre"></button>
+      </div>
+    </dialog>
     <h2 class="sr-only">Liste des réalisations</h2>
     <ul id="liste-realisations" class="mt-7 grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-      {realisations.map((r) => <li data-domains={tags(r.id)} data-tools={r.data.outils.join(' ')}><RealisationCard r={r} /></li>)}
+      {realisations.map((r) => <li data-project={r.id} data-domains={tags(r.id)} data-tools={r.data.outils.join(' ')}><RealisationCard r={r} /></li>)}
     </ul>
   </div>
 </BaseLayout>
@@ -89,6 +112,28 @@ const tags = (id:string) => Object.entries(domains).filter(([,ids])=>ids.include
 #manual-link{width:100%;background:var(--bg-soft);padding:.6rem;margin-top:.7rem}
 #share[hidden]{display:none}#clear,#share{cursor:pointer;min-height:36px}
 @media(max-width:520px){.finder .filtre{font-size:.84rem;padding:.45rem .7rem}.finder{padding:1rem}}
+#liste-realisations>li:not([hidden]){display:flex;flex-direction:column;min-width:0}
+#liste-realisations>li :global(a.card){height:auto;flex:1}
+#liste-realisations :global(.preview){cursor:pointer;min-height:44px;font-size:.88rem;font-weight:650;color:var(--brand-2);background:var(--bg-soft);border-radius:.8rem;margin-top:.4rem;border:1px solid var(--line)}
+#liste-realisations :global(.preview:hover){border-color:var(--brand-2);text-decoration:underline}
+#reader{margin:auto;padding:0;width:min(38rem,94vw);max-height:90dvh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:1.3rem;box-shadow:var(--shadow);overscroll-behavior:contain}
+#reader::backdrop{background:rgb(8 20 43 / .65)}
+:global(html:has(#reader[open])){overflow:hidden}
+.reader-head,.reader-nav,.reader-links{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
+.reader-head,.reader-nav{padding:.75rem 1.25rem;background:var(--bg-soft);position:sticky;z-index:1}
+.reader-head{top:0;border-bottom:1px solid var(--line);font-size:.87rem;font-weight:700;color:var(--brand-2)}
+.reader-nav[hidden]{display:none}.reader-nav{bottom:0;border-top:1px solid var(--line)}
+.reader-nav button{min-height:42px}
+.reader-nav button:disabled{opacity:.5;cursor:default}
+#dismiss{font-size:1.5rem}
+#reader-body{padding:clamp(1rem,4vw,1.6rem)}
+#reader-context{font-size:.87rem}
+#reader-title{font-size:clamp(1.2rem,4vw,1.6rem);font-weight:750;line-height:1.2;margin:.4rem 0 1.2rem;text-wrap:balance;overflow-wrap:anywhere}
+.finding{padding:.2rem 0 .2rem 1rem;border-left:3px solid var(--brand-2);line-height:1.6}
+.finding h3{color:var(--brand-2);font-weight:700;margin-bottom:.3rem}
+#reader-tools{margin:1.25rem 0}
+.reader-links{font-size:.91rem;justify-content:flex-start;gap:1rem}
+@media print{#liste-realisations :global(.preview),#reader{display:none}}
 </style>
 
 <script is:inline>
@@ -182,5 +227,108 @@ const tags = (id:string) => Object.entries(domains).filter(([,ids])=>ids.include
   });
   render();
   panel.hidden=false;
+
+  // Each summary links to an existing section of the corresponding report.
+  const findings = {
+    'deploiement-reseau-nouveau-batiment-justice':['quatre-incidents-sur-la-maquette',
+      'Sur la maquette de stage, un poste joignait sa passerelle mais pas les serveurs. Le passage du masque /24 à /26 a rétabli la communication entre VLAN.',
+      'On the internship test bench, a workstation could reach its gateway but not the servers. Changing the subnet mask from /24 to /26 restored communication across VLANs.'],
+    'reseau-entreprise-proxmox-ad-pfsense':['vérifications',
+      'Windows et Ubuntu recevaient leur configuration par DHCP et résolvaient les noms du domaine. Sur Windows, j’ai aussi contrôlé les stratégies de groupe. La restauration reste à tester.',
+      'Windows and Ubuntu received their DHCP settings and resolved domain names. I also checked Group Policy on Windows. Backup recovery still needs testing.'],
+    'centralisation-logs-graylog-opensearch':['collecte-des-journaux',
+      'Après avoir résolu le redémarrage en boucle de MongoDB dans le laboratoire, j’ai retrouvé dans Graylog le message envoyé depuis Ubuntu et le nom du poste source.',
+      'After resolving a MongoDB restart loop in the lab, I found both the message sent from Ubuntu and its source hostname in Graylog.'],
+    'installation-glpi-ubuntu':['suivi-dune-demande',
+      'En binôme, nous avons suivi une demande depuis un compte utilisateur jusqu’à sa résolution dans GLPI. Le ticket conserve les échanges et la réponse apportée.',
+      'Working in pairs, we tracked a user request through to resolution in GLPI. The ticket records both the conversation and the response.'],
+    'modelisation-packet-tracer-vlan':['vérifications',
+      'Dans Packet Tracer, les postes des deux VLAN recevaient leur configuration automatiquement et communiquaient via le routeur. Ces vérifications ont été faites en simulation.',
+      'In Packet Tracer, clients on both VLANs received their settings automatically and communicated through the router. These checks were run in simulation.'],
+    'serveurs-reconditionnes-proxmox':['résultat',
+      'Le serveur remis en service au lycée héberge les machines virtuelles de mes travaux pratiques, dont le laboratoire Active Directory.',
+      'The refurbished server at school hosts the virtual machines for my coursework, including the Active Directory lab.'],
+    'administration-console-ssh-putty':['2-administration-distante-en-ssh',
+      'J’utilise la console série pour configurer un équipement sans accès réseau, puis SSH pour l’administration à distance une fois la connectivité établie.',
+      'I use the serial console to configure equipment without network access, then SSH for remote administration once connectivity is established.'],
+    'root-me-analyse-protocoles-en-clair':['2-préconisations-de-sécurité',
+      'Après huit exercices réseau validés sur Root-Me, j’ai relié les observations faites dans Wireshark à des recommandations de migration vers des protocoles chiffrés.',
+      'After completing eight Root-Me networking challenges, I linked observations from Wireshark to recommendations for moving to encrypted protocols.'],
+    'portfolio-github-pages':['suivi-dune-évolution',
+      'Le portfolio est passé de 9 à 15 fiches. J’ai sélectionné les travaux présentés et utilisé une assistance IA pour les reformulations, le code et la publication.',
+      'The portfolio grew from 9 to 15 projects. I selected the work and used AI assistance for editing, coding and publication.'],
+    'messagerie-openpgp':['résultat',
+      'Sur deux postes Debian, j’ai vérifié à la réception le déchiffrement du message et la signature de son expéditeur.',
+      'Using two Debian machines, I checked message decryption and the sender’s signature on receipt.'],
+    'filtrage-squid':['résultat',
+      'Après modification de la liste de domaines, Instagram était bloqué depuis le poste de test. Les sites témoins restaient accessibles.',
+      'After updating the domain list, Instagram was blocked on the test workstation while the control sites remained accessible.'],
+    'identite-mabanque':['résultat',
+      'Pour ce cas fictif, j’ai rédigé une note de communication à partir de plusieurs sources sur la réputation du domaine et les contrôles techniques du site.',
+      'For this fictional case, I wrote a communications brief using multiple sources on domain reputation and technical checks.'],
+    'donnees-center-call':['résultat',
+      'J’ai contribué à la grille d’analyse du groupe. Nous avons relevé que la charte expliquait mal les possibilités d’effacement et préparé une réponse à la demande.',
+      'I contributed to the group’s review checklist. We identified gaps in the privacy notice on data erasure and drafted a response to the request.'],
+    'habilitations-wordpress':['résultat',
+      'À trois, nous avons réparti les droits entre contributeur, éditeur et administrateur. Le test avec deux comptes distincts reste à réaliser.',
+      'Our team of three assigned permissions to contributors, editors and administrators. Testing the model with two separate accounts is still pending.'],
+    'siesta-bar':['résultat',
+      'J’ai créé un site statique et un jeu interactif. Dans un exercice distinct, j’ai traduit le modèle de données en tables et écrit des requêtes SQL.',
+      'I built a static website and an interactive game. In a separate exercise, I translated the data model into tables and wrote SQL queries.']
+  };
+  const reader=document.getElementById('reader');
+  if(typeof reader.showModal!=='function')return;
+  const part=id=>reader.querySelector('#'+id);
+  const prev=part('previous'), next=part('next');
+  prev.textContent=en?'← Previous':'← Précédent';
+  next.textContent=en?'Next →':'Suivant →';
+  part('dismiss').setAttribute('aria-label',en?'Close preview':'Fermer l’aperçu');
+  part('dismiss').onclick=()=>reader.close();
+  part('reader-label').textContent=en?'Key takeaway':'À retenir';
+  part('reader-full').textContent=en?'Full project':'Fiche complète';
+  part('reader-proof').textContent=en?'View details':'Voir le détail';
+  let matches=[],cursor=0;
+  function show(n){
+    if(n<0||n>=matches.length)return;
+    cursor=n;
+    const li=matches[n].li;
+    const finding=findings[li.dataset.project];
+    const target=li.querySelector('a').href;
+    part('position').textContent=(en?'Project ':'Fiche ')+(n+1)+' / '+matches.length;
+    part('reader-title').textContent=li.querySelector('h3').textContent;
+    part('reader-context').textContent=li.querySelector('.tag').textContent+' · '+li.querySelectorAll('p')[1].textContent;
+    part('reader-outcome').textContent=finding[en?2:1];
+    part('reader-proof').href=target+'#'+finding[0];
+    part('reader-full').href=target;
+    part('reader-tools').replaceChildren(...Array.from(li.querySelectorAll('.chip-tool'),t=>t.cloneNode(true)));
+    prev.disabled=n===0;
+    next.disabled=n===matches.length-1;
+    reader.querySelector('.reader-nav').hidden=matches.length===1;
+    reader.scrollTop=0;
+  }
+  prev.onclick=()=>show(cursor-1);
+  next.onclick=()=>show(cursor+1);
+  reader.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      show(cursor+(e.key==='ArrowRight'?1:-1));
+    }
+  });
+  for(const item of items){
+    if(!Object.hasOwn(findings,item.li.dataset.project))continue;
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.className='preview';
+    trigger.textContent=en?'Quick view':'Aperçu rapide';
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.setAttribute('aria-label',trigger.textContent+' · '+item.li.querySelector('h3').textContent);
+    trigger.onclick=()=>{
+      matches=items.filter(x=>!x.li.hidden && Object.hasOwn(findings,x.li.dataset.project));
+      show(matches.indexOf(item));
+      reader.showModal();
+    };
+    item.li.append(trigger);
+  }
 })();
 </script>
