@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, Briefcase, Download, ExternalLink, FileText, GraduationCap, Search } from '@lucide/astro';
+import { Plane, Users, Languages, ArrowRight, Briefcase, Download, ExternalLink, FileText, GraduationCap, Search } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import { SITE } from '@/config/site';
@@ -36,7 +36,7 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
   <PageHeader
     eyebrow="Parcours"
     title="Une reconversion vers l'informatique"
-    intro="Après un DEUST puis une licence Métiers de la forme, et une activité de coach sportif puis de préparateur physique, je me suis orienté vers l'administration des systèmes et des réseaux. Ma première carrière m'a appris à analyser un besoin, à organiser une progression et à accompagner des personnes : des réflexes que je retrouve dans le support aux utilisateurs et la gestion de projet."
+    intro="Après un DEUST puis une licence Métiers de la forme, je suis passé de la préparation physique à l’administration des systèmes et des réseaux. J’ai gardé du coaching le goût du travail en équipe et l’habitude de commencer par écouter."
   >
     {
       SITE.cv && (
@@ -57,6 +57,26 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
       <a href={url('contact/')} class="btn btn-primary">Me contacter</a>
     </section>
 
+
+    <section class="mt-12" id="motivations" aria-labelledby="motivation-title">
+      <h2 class="h2" id="motivation-title">Ce qui me motive</h2>
+      <div class="motives">
+        <div class="team">
+          <h3><Users size={22} aria-hidden="true"/>Réfléchir à plusieurs</h3>
+          <p>Ce que j’aime dans un projet d’équipe, c’est le moment où quelqu’un pose une question qui change notre façon de voir le problème. En confrontant nos idées, on explore des pistes auxquelles je n’aurais pas pensé seul. Sur les projets de longue durée, les idées qui émergent au fil des échanges m’aident à rester motivé.</p>
+          <p>En BTS, je m’intéresse spontanément à ce que font mes camarades. Quand quelqu’un bloque, je lui demande s’il veut qu’on regarde ensemble. C’est un réflexe que j’ai gardé de mes années de coaching.</p>
+          <a class="link" href={url('realisations/installation-glpi-ubuntu/#suivi-dune-demande')}>Mon travail en binôme sur GLPI <ArrowRight class="inline size-4" aria-hidden="true"/></a>
+        </div>
+        <div>
+          <h3><Plane size={22} aria-hidden="true"/>Une passion pour l’aérospatial</h3>
+          <p>Depuis l’enfance, je m’intéresse à l’aérospatial, avec un faible pour les avions de chasse et les hélicoptères. Aujourd’hui, j’aimerais découvrir comment les équipes informatiques protègent les réseaux et les services dont dépendent les métiers de l’aéronautique.</p>
+        </div>
+        <div>
+          <h3><Languages size={22} aria-hidden="true"/>L’anglais au fil des voyages</h3>
+          <p>J’ai un niveau intermédiaire en anglais et je peux tenir une conversation avec des personnes de différentes nationalités. Mes voyages m’ont amené dans plusieurs pays anglophones. J’ai particulièrement aimé mon séjour à Manchester, en Angleterre. J’aime apprendre, et pouvoir échanger avec de nouvelles personnes me donne envie de continuer à progresser en anglais.</p>
+        </div>
+      </div>
+    </section>
 
     <section id="progression" class="mt-12" aria-labelledby="progress-title">
       <h2 class="h2" id="progress-title">Trois étapes de ma progression en BTS</h2>
@@ -160,6 +180,15 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
 </BaseLayout>
 
 <style>
+.motives{display:grid;grid-template-columns:1fr 1.08fr;gap:1.35rem 2rem;margin-top:1.4rem}
+.motives .team{grid-row:span 2;background:var(--bg-soft);border-radius:1.15rem;padding:clamp(1.2rem,3vw,2rem);align-self:stretch}
+.motives h3{display:flex;align-items:center;gap:.65rem;color:var(--brand-2);font-size:1.12rem;font-weight:720;line-height:1.3}
+.motives h3 :global(svg){flex:none}
+.motives p{line-height:1.65;margin-top:.7rem;font-size:.96rem}
+.motives a{display:inline-block;margin-top:1rem;font-size:.93rem}
+@media(max-width:800px){.motives{grid-template-columns:minmax(0,1fr)}}
+@media print{.motives>div{break-inside:avoid}}
+
 .journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1.75rem}
 .journey li{position:relative;border-top:2px solid var(--line);padding:1.2rem 1.4rem 0 0}
 .journey li::before{content:'';position:absolute;top:-.45rem;left:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--brand-2);box-shadow:0 0 0 4px var(--bg)}
