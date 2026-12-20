@@ -7,6 +7,22 @@ import { ENTRAINEMENT, EXPERIENCES, FORMATION, type Etape } from '@/config/parco
 import { ICONES_DIVERS } from '@/config/visuels';
 import { url } from '@/utils/url';
 
+
+import networkMap from '@/assets/schemas/reseau-complet.svg';
+import logMap from '@/assets/schemas/graylog-centralisation.svg';
+import stageMap from '@/assets/schemas/justice-maquette.svg';
+
+const milestones = [
+  {"date": "2025-12", "period": "Décembre 2025", "title": "Tester une règle de filtrage", "body": "Avec Squid, j’ai vérifié depuis le même poste qu’Instagram était bloqué et que les sites témoins restaient accessibles.", "slug": "filtrage-squid"},
+  {"date": "2026-05", "period": "Mai – juin 2026", "title": "Isoler une panne réseau", "body": "En stage au ministère de la Justice, j’ai dû expliquer pourquoi un poste joignait sa passerelle mais pas les serveurs. Sur la maquette, un masque trop large changeait la route choisie par le poste.", "slug": "deploiement-reseau-nouveau-batiment-justice"},
+  {"date": "2026-12", "period": "Décembre 2026", "title": "Automatiser les vérifications", "body": "En passant de 9 à 15 fiches, j’ai voulu éviter les liens cassés. Avec une assistance IA, j’ai ajouté des contrôles qui interrompent la publication si une page interne ou une section liée manque.", "slug": "portfolio-github-pages"},
+];
+const diagrams = [
+  { image: networkMap, "label": "Réseau Windows", "slug": "reseau-entreprise-proxmox-ad-pfsense", "title": "Un poste reçoit une adresse. Peut-il trouver le domaine ?", "body": "Je vérifie le serveur DNS fourni par DHCP, puis je teste la résolution du nom du domaine avec nslookup depuis Windows et Ubuntu.", "alt": "Derrière pfSense, Windows Server fournit les services AD DS, DNS et DHCP aux postes virtuels du réseau Proxmox."},
+  { image: logMap, "label": "Journaux Linux", "slug": "centralisation-logs-graylog-opensearch", "title": "Comment retrouver le poste qui a produit un journal ?", "body": "J’envoie un message identifiable avec logger sur Ubuntu. Dans Graylog, je recherche son texte et je compare le nom de la source à celui du poste de départ.", "alt": "Rsyslog envoie les événements Ubuntu vers Graylog en UDP sur le port 1514. OpenSearch les indexe et MongoDB stocke la configuration."},
+  { image: stageMap, "label": "Maquette de stage", "slug": "deploiement-reseau-nouveau-batiment-justice", "title": "Pourquoi certains paquets se perdent-ils ?", "body": "Sur le poste de test, deux routes par défaut coexistaient. En désactivant le Wi-Fi, j’ai isolé la liaison filaire et constaté la disparition des pertes.", "alt": "Maquette simplifiée avec un réseau distant, un pare-feu, un routeur, deux commutateurs et un poste de gestion en console série."},
+];
+
 const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes: Etape[] }[] = [
   { id: 'formation', titre: 'Formation', icone: GraduationCap, etapes: FORMATION },
   { id: 'experience', titre: 'Expérience', icone: Briefcase, etapes: EXPERIENCES },
@@ -39,6 +55,38 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
         <ul class="mt-1.5 flex flex-wrap gap-2">{SITE.recherche.map((r) => <li class="seek">{r}</li>)}</ul>
       </div>
       <a href={url('contact/')} class="btn btn-primary">Me contacter</a>
+    </section>
+
+
+    <section id="progression" class="mt-12" aria-labelledby="progress-title">
+      <h2 class="h2" id="progress-title">Trois étapes de ma progression en BTS</h2>
+      <ol class="journey">
+        {milestones.map(m => <li>
+          <time datetime={m.date}>{m.period}</time>
+          <h3><a href={url('realisations/'+m.slug+'/')}>{m.title} <ArrowRight class="inline size-4" aria-hidden="true"/></a></h3>
+          <p class="muted">{m.body}</p>
+        </li>)}
+      </ol>
+    </section>
+
+    <section id="architectures" class="mt-12" aria-labelledby="maps-title">
+      <h2 class="h2" id="maps-title">Mes architectures en pratique</h2>
+      <div class="maps">
+        {diagrams.map((d,i) => <details name="lab-maps" open={i===0}>
+          <summary>{d.label}</summary>
+          <div class="inside">
+            <a class="drawing" href={d.image.src}>
+              <img src={d.image.src} alt={d.alt} width={d.image.width} height={d.image.height} loading="lazy" />
+              <span>Agrandir le schéma</span>
+            </a>
+            <div>
+              <h3>{d.title}</h3>
+              <p class="muted">{d.body}</p>
+              <a class="link" href={url('realisations/'+d.slug+'/')}>Consulter la réalisation <ArrowRight class="inline size-4" aria-hidden="true"/></a>
+            </div>
+          </div>
+        </details>)}
+      </div>
     </section>
 
     <div class="mt-12 grid gap-10 lg:grid-cols-2">
@@ -110,3 +158,28 @@ const colonnes: { id: string; titre: string; icone: typeof GraduationCap; etapes
     </section>
   </div>
 </BaseLayout>
+
+<style>
+.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:1.75rem}
+.journey li{position:relative;border-top:2px solid var(--line);padding:1.2rem 1.4rem 0 0}
+.journey li::before{content:'';position:absolute;top:-.45rem;left:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--brand-2);box-shadow:0 0 0 4px var(--bg)}
+.journey time,.drawing span{font-size:.85rem;font-weight:700;color:var(--brand-2)}
+.journey h3,.inside h3{margin:.45rem 0;font-size:1.1rem;line-height:1.35;font-weight:700}
+.journey a:hover,.drawing:hover span,summary:hover{text-decoration:underline;text-underline-offset:.2em}
+.journey p,.inside p{font-size:.94rem;line-height:1.6}
+.maps{margin-top:1.3rem;display:grid;gap:.65rem}
+.maps details{border:1px solid var(--line);border-radius:1rem;background:var(--card);min-width:0}
+.maps summary{padding:1rem 1.2rem;color:var(--brand-2);font-weight:700;cursor:pointer}
+.maps details[open] summary{background:var(--bg-soft);border-radius:1rem 1rem 0 0}
+.inside{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:1.5rem;padding:1.2rem}
+.inside p{margin-bottom:1rem}
+.drawing{display:block;text-align:center;cursor:zoom-in}
+.drawing img{display:block;width:100%;height:auto;border-radius:.65rem;border:1px solid var(--line);margin-bottom:.55rem}
+@media(max-width:800px){
+.journey,.inside{grid-template-columns:minmax(0,1fr)}
+.journey li{border:0;border-left:2px solid var(--line);padding:0 0 1.5rem 1.2rem}
+.journey li::before{left:-.45rem;top:.35rem}
+.journey li:last-child{padding-bottom:0}
+.inside{gap:.65rem;padding:1rem}
+}
+</style>
