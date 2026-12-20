@@ -1,10 +1,20 @@
 ---
-import { ArrowRight, Flag, Mail, ShieldCheck, Target } from '@lucide/astro';
+import { ContactRound, Copy, Download, Flag, Mail, ShieldCheck, Target } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import BrandIcon from '@/components/BrandIcon.astro';
 import { SITE } from '@/config/site';
 import { url } from '@/utils/url';
+
+// The downloadable contact only includes details already displayed publicly.
+const portfolio = new URL(url(''), Astro.site).href;
+const vcard = [
+  'BEGIN:VCARD', 'VERSION:3.0', 'N:Valentin;Timothy;;;', 'FN:' + SITE.author,
+  'EMAIL;TYPE=INTERNET:' + SITE.email, 'URL:' + portfolio,
+  ...(SITE.linkedin ? ['URL;TYPE=WORK:' + SITE.linkedin.url] : []),
+  'END:VCARD', '',
+].join('\r\n');
+const contactFile = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
 
 type Canal = {
   label: string;
@@ -35,15 +45,28 @@ const canaux: Canal[] = [
   />
 
   <div class="container-page py-10">
-    <a href={`mailto:${SITE.email}`} class="card panel-brand card-link flex flex-col gap-5 p-7 sm:flex-row sm:items-center">
-      <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15"><Mail class="size-7" aria-hidden="true" /></span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-sm font-semibold tracking-wide uppercase opacity-80">E-mail</span>
-        <span class="mt-0.5 block truncate text-xl font-bold sm:text-2xl">{SITE.email}</span>
-        <span class="muted block">Pour une proposition d'alternance.</span>
-      </span>
-      <span class="btn btn-ghost shrink-0">M'écrire <ArrowRight class="size-4" aria-hidden="true" /></span>
-    </a>
+    <section class="card panel-brand contact-panel" aria-labelledby="contact-name">
+      <div>
+        <p class="availability">{SITE.rechercheCourte[0]}</p>
+        <h2 id="contact-name">{SITE.author}</h2>
+        <p class="muted">{SITE.role}</p>
+        <p class="muted">Systèmes, réseaux et cybersécurité défensive</p>
+        <div class="address">
+          <a id="email-address" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <button type="button" id="copy-email" hidden>
+            <Copy size={16} aria-hidden="true" /><span></span>
+          </button>
+        </div>
+        <p class="feedback" role="status" id="copy-status"></p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href={`mailto:${SITE.email}`}><Mail size={18} aria-hidden="true" /> M’écrire</a>
+        {SITE.cv && <a class="btn secondary" download href={url(SITE.cv)}><Download size={18} aria-hidden="true" /> Télécharger mon CV (PDF)</a>}
+        <a class="btn secondary" href={contactFile} download="Timothy-Valentin.vcf">
+          <ContactRound size={18} aria-hidden="true" /><span id="save-label">vCard (.vcf)</span>
+        </a>
+      </div>
+    </section>
 
     <ul class="mt-4.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
       {
@@ -57,7 +80,7 @@ const canaux: Canal[] = [
               </span>
               <span class="min-w-0">
                 <span class="muted block text-xs font-semibold uppercase">{c.label}</span>
-                <span class="block truncate font-semibold">{c.value}</span>
+                <span class="profile-link block font-semibold">{c.value}</span>
                 <span class="muted block text-sm">{c.hint}</span>
               </span>
             </a>
@@ -75,3 +98,52 @@ const canaux: Canal[] = [
     </p>
   </div>
 </BaseLayout>
+
+<style>
+.contact-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.6rem;padding:clamp(1.2rem,4vw,2.4rem)}
+.availability{font-size:.87rem;font-weight:650;letter-spacing:.015em}
+#contact-name{font-size:clamp(1.65rem,4vw,2.25rem);font-weight:760;letter-spacing:-.03em;line-height:1.2;margin:.75rem 0 .4rem}
+.address{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;margin-top:1.1rem}
+#email-address{min-width:0;font-size:clamp(1rem,2.1vw,1.22rem);font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+#email-address,.profile-link{overflow-wrap:anywhere}
+#copy-email:not([hidden]){display:inline-flex;align-items:center;gap:.42rem;border:1px solid currentColor;border-radius:.75rem;padding:.45rem .8rem;font-size:.88rem;min-height:44px;font-weight:600;cursor:pointer}
+.feedback{font-size:.89rem}
+.feedback:not(:empty){margin-top:.5rem}
+.actions{display:grid;gap:.6rem;min-width:0}
+.actions .btn{min-height:46px;white-space:normal;text-align:center}
+.contact-panel .secondary{background:transparent;color:inherit;border:1px solid rgb(255 255 255 / .65)}
+#copy-email:hover,.contact-panel .secondary:hover{background:#fff;color:#1e3a70}
+.contact-panel :focus-visible{outline:3px solid currentColor;outline-offset:4px}
+@media(max-width:780px){.contact-panel{grid-template-columns:minmax(0,1fr);gap:1rem}}
+@media print{.actions,#copy-email,.feedback{display:none!important}.contact-panel{display:block}}
+</style>
+
+<script>
+  const address = document.getElementById('email-address');
+  const copy = document.querySelector<HTMLButtonElement>('#copy-email');
+  const feedback = document.getElementById('copy-status');
+  const save = document.getElementById('save-label');
+  const english = document.documentElement.lang === 'en';
+  if (save) save.textContent = english ? 'Save contact (.vcf)' : 'Ajouter aux contacts (.vcf)';
+  if (copy && address && feedback) {
+    const label = copy.querySelector('span');
+    if (label) label.textContent = english ? 'Copy email' : 'Copier l’adresse';
+    copy.hidden = false;
+    let timer: number;
+    copy.addEventListener('click', async () => {
+      window.clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(address.textContent?.trim() ?? '');
+        feedback.textContent = english ? 'Email address copied.' : 'Adresse e-mail copiée.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = english ? 'Use Copy to copy the selected address.' : 'Utilisez la commande Copier sur l’adresse sélectionnée.';
+      }
+      timer = window.setTimeout(() => { feedback.textContent = ''; }, 5000);
+    });
+  }
+</script>
