@@ -1,7 +1,7 @@
 /**
- * Récapitulatif hebdomadaire de la veille sur les passkeys.
+ * Récapitulatif hebdomadaire de la veille sur les agents IA.
  * Collecte les flux et garde les articles des 7 derniers jours, en deux groupes :
- * ceux qui portent spécifiquement sur les passkeys, puis l'authentification en général.
+ * ceux qui portent spécifiquement sur les agents IA, puis les modèles et la sécurité en général.
  * Écrit <sortie> (corps Markdown) et <sortie>.titre. N'écrit rien si aucun article ne correspond.
  * Usage : node scripts/veille-hebdo.ts <fichier-de-sortie>
  */
@@ -29,13 +29,13 @@ if (forts.length === 0 && larges.length === 0) {
   const corps = [
     `Récapitulatif automatique des ${JOURS} derniers jours, à partir de mes sources de veille.`,
     '',
-    `## Passkeys (${forts.length})`,
+    `## Agents IA (${forts.length})`,
     '',
     forts.length > 0
       ? forts.map(ligne).join('\n')
-      : '_Aucune publication portant spécifiquement sur les passkeys cette semaine._',
+      : '_Aucune publication portant spécifiquement sur les agents IA cette semaine._',
     '',
-    `## Authentification en général (${larges.length})`,
+    `## Modèles et sécurité (${larges.length})`,
     '',
     larges.length > 0
       ? larges.slice(0, MAX_LARGES).map(ligne).join('\n')
@@ -49,7 +49,7 @@ if (forts.length === 0 && larges.length === 0) {
     'Fil complet : https://timothy-valentin.github.io/veille/actualites/',
   ].join('\n');
 
-  const titre = `Veille passkeys — semaine du ${jour.format(new Date(depuis))} au ${jour.format(new Date())} (${forts.length} sur les passkeys, ${larges.length} sur l'authentification)`;
+  const titre = `Veille agents IA — semaine du ${jour.format(new Date(depuis))} au ${jour.format(new Date())} (${forts.length} sur les agents IA, ${larges.length} sur les modèles et la sécurité)`;
   writeFileSync(sortie, corps);
   writeFileSync(`${sortie}.titre`, titre);
   console.log(titre);
