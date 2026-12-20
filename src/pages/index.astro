@@ -20,15 +20,18 @@ const couvertes = new Set(realisations.flatMap((r) => r.data.competences as stri
 const projects = [
   { id: 'deploiement-reseau-nouveau-batiment-justice', icon: Landmark, tag: 'Stage · Ministère de la Justice',
     title: 'Quatre pannes sur une maquette réseau',
-    body: 'La passerelle répondait, mais les serveurs restaient injoignables. En corrigeant le masque du poste de /24 à /26, j’ai rétabli la communication entre VLAN.',
+    body: 'La passerelle répondait, mais les serveurs restaient injoignables. Avec un masque /24, le poste les croyait sur son réseau local. En passant à /26, j’ai rétabli le routage entre VLAN.',
+    check: 'Lors d’un autre test, plus de 40 % des paquets se perdaient. J’ai repéré deux routes par défaut. Après désactivation du Wi-Fi, les pertes ont disparu sur la liaison filaire.', anchor: 'quatre-incidents-sur-la-maquette', label: 'Voir les quatre diagnostics',
     tools: 'TCP/IP   ·   VLAN   ·   PuTTY' },
   { id: 'centralisation-logs-graylog-opensearch', icon: Activity, tag: 'Supervision · Laboratoire',
     title: 'Des journaux Linux consultables dans Graylog',
-    body: 'J’ai identifié pourquoi MongoDB redémarrait en boucle, puis vérifié la collecte avec un message de test. Un compte en lecture seule permet de consulter les journaux.',
+    body: 'MongoDB redémarrait en boucle. Le code de sortie 132 m’a orienté vers le processeur du serveur, qui ne prenait pas en charge les instructions AVX.',
+    check: 'Pour ce laboratoire, j’ai utilisé MongoDB 4.4. J’ai ensuite envoyé un message avec logger depuis Ubuntu et retrouvé dans Graylog le texte et le nom du poste source.', anchor: 'collecte-des-journaux', label: 'Suivre le test de collecte',
     tools: 'Graylog   ·   Docker   ·   OpenSearch' },
   { id: 'reseau-entreprise-proxmox-ad-pfsense', icon: Server, tag: 'Systèmes · Laboratoire',
     title: 'Un domaine Windows sous Proxmox',
-    body: 'J’ai configuré Active Directory, DNS et DHCP derrière pfSense. J’ai contrôlé l’adressage et la résolution de noms depuis des postes Windows et Ubuntu.',
+    body: 'J’ai configuré Active Directory, DNS et DHCP derrière pfSense. Depuis Windows et Ubuntu, j’ai vérifié les paramètres reçus par DHCP puis la résolution des noms du domaine.',
+    check: 'Sur Windows, j’ai contrôlé les stratégies appliquées avec gpresult. J’ai aussi conservé une copie des sauvegardes hors du serveur. La restauration en réseau isolé reste à tester.', anchor: 'vérifications', label: 'Comparer les tests des deux postes',
     tools: 'AD DS   ·   GPO   ·   pfSense' },
 ].filter(project => realisations.some(r => r.id === project.id));
 const steps = [
@@ -67,7 +70,7 @@ const competences = [
         <p class="availability">{SITE.rechercheCourte[0]}</p>
         <h1 id="name">{SITE.author}</h1>
         <p class="specialty">Systèmes, réseaux et cybersécurité défensive</p>
-        <p class="muted bio">En deuxième année de BTS SIO SISR près de Toulouse, je cherche une alternance pour superviser et sécuriser des infrastructures. Mon stage au ministère de la Justice m’a appris à partir des besoins des utilisateurs pour concevoir et dépanner un réseau.</p>
+        <p class="muted bio">En deuxième année de BTS SIO SISR, je cherche une alternance en administration systèmes et réseaux ou en supervision de sécurité. Ce qui me plaît dans le diagnostic, c’est de partir d’un symptôme et de trouver le test qui permet de trancher.</p>
         <div class="flex flex-wrap gap-3">
           {SITE.cv && <a class="btn btn-primary" href={url(SITE.cv)}><Download size={17} aria-hidden="true"/> Consulter mon CV · PDF</a>}
           <a class="btn btn-ghost" href="#t-realisations">Mes projets <ArrowRight size={17} aria-hidden="true"/></a>
@@ -102,11 +105,17 @@ const competences = [
       <a class="link inline-flex gap-2 items-center" href={url('realisations/')}><span>Toutes les réalisations</span> ({realisations.length}) <ArrowRight size={17} aria-hidden="true"/></a>
     </div>
     <ul class="showcase">
-      {projects.map(p=><li><a class="card card-link project" href={url('realisations/'+p.id+'/')}>
+      {projects.map(p=><li class="card project">
         <div class="cap"><p.icon size={20} aria-hidden="true"/><span>{p.tag}</span></div>
-        <h3>{p.title}</h3><p class="muted">{p.body}</p>
-        <div class="stack">{p.tools}<ArrowUpRight size={18} aria-hidden="true"/></div>
-      </a></li>)}
+        <h3><a href={url('realisations/'+p.id+'/')}>{p.title} <ArrowUpRight size={17} class="inline" aria-hidden="true"/></a></h3>
+        <p class="muted">{p.body}</p>
+        <details>
+          <summary>Comment j’ai vérifié le résultat</summary>
+          <p>{p.check}</p>
+          <a class="link" href={url('realisations/'+p.id+'/#'+p.anchor)}>{p.label} <ArrowRight size={15} class="inline" aria-hidden="true"/></a>
+        </details>
+        <div class="stack">{p.tools}</div>
+      </li>)}
     </ul>
     <div class="evidence">
       <h3><FileText size={18} aria-hidden="true"/> Dossier BTS</h3>
@@ -158,8 +167,9 @@ const competences = [
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">Parcours</p>
-        <h2 id="t-parcours" class="h2 mt-1.5">Une reconversion vers l'informatique</h2>
-        <p class="muted mt-2 max-w-2xl">Après un DEUST puis une licence Métiers de la forme, je me suis orienté vers l'administration des systèmes et des réseaux.</p>
+        <h2 id="t-parcours" class="h2 mt-1.5">De la préparation physique au diagnostic réseau</h2>
+        <p class="muted mt-2 max-w-2xl">Chez SD Sport et Santé, j’accompagnais des particuliers et des sportifs professionnels. J’ai gardé du coaching une habitude utile en informatique, celle de poser des questions avant de proposer une solution.</p>
+        <p class="muted mt-3 max-w-2xl">Au ministère de la Justice, j’ai interrogé des agents du greffe, des magistrats et des équipes techniques sur leurs usages. À partir de ces entretiens réels, j’ai défendu devant un jury une proposition réseau pour un bâtiment fictif.</p>
       </div>
       <div class="flex flex-wrap gap-3 items-center">
       <a class="link text-sm" href={url('en/')} lang="en">English profile &amp; projects →</a>
@@ -266,6 +276,11 @@ const competences = [
   #t-realisations{scroll-margin-top:7rem}
   .showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.5rem 0 1rem}
   .project{height:100%;display:flex;flex-direction:column;gap:.9rem}
+  .project details{border-radius:.7rem;background:var(--bg-soft);font-size:.9rem;line-height:1.55}
+  .project summary{cursor:pointer;font-weight:650;color:var(--brand-2);padding:.8rem .9rem}
+  .project details p{padding:0 .9rem .65rem}
+  .project details a{display:block;padding:.25rem .9rem .9rem}
+  .project h3 a:hover,.project summary:hover{text-decoration:underline;text-underline-offset:.2em}
   .project h3{font-size:1.27rem;letter-spacing:-.025em;line-height:1.26;font-weight:750;text-wrap:balance}
   .project .muted{font-size:.95rem;line-height:1.62;margin-bottom:.6rem}
   .cap,.stack{font-size:.82rem;font-weight:700;color:var(--brand-2)}
