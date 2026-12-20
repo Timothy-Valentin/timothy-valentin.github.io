@@ -145,7 +145,7 @@ export const ACTIVITES: Activite[] = [
       {
         code: 'S18', titre: 'Veille et développement de carrière', valide: true,
         detail: 'Méthodes de veille, outils de curation, identité numérique professionnelle.',
-        preuve: 'Veille sur les passkeys, méthode de veille et fil d’actualités automatisé ; identité professionnelle : portfolio, GitHub, LinkedIn.',
+        preuve: 'Veille sur la sécurité des agents IA, fil automatisé et archives sur les passkeys. Identité professionnelle sur le portfolio, GitHub et LinkedIn.',
         liens: [
           { label: 'Veille', href: 'veille/' },
           { label: 'GitHub', href: 'https://github.com/Timothy-Valentin' },
