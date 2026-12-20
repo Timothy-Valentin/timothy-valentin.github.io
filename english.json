@@ -1531,5 +1531,19 @@
   "Toutes les réalisations": "All projects",
   "Dossier BTS": "BTS assessment",
   "Tableau E5": "E5 skills matrix",
-  "Diagnostics du stage · PDF, p. 22": "Internship diagnostics · French PDF, p. 22"
+  "Diagnostics du stage · PDF, p. 22": "Internship diagnostics · French PDF, p. 22",
+  "En deuxième année de BTS SIO SISR, je cherche une alternance en administration systèmes et réseaux ou en supervision de sécurité. Ce qui me plaît dans le diagnostic, c’est de partir d’un symptôme et de trouver le test qui permet de trancher.": "I’m in my second year of a BTS SIO specialising in systems and networks. I’m looking for an apprenticeship in systems and network administration or security monitoring. I enjoy starting with a symptom and finding the test that pinpoints the cause.",
+  "De la préparation physique au diagnostic réseau": "From strength and conditioning to network troubleshooting",
+  "Chez SD Sport et Santé, j’accompagnais des particuliers et des sportifs professionnels. J’ai gardé du coaching une habitude utile en informatique, celle de poser des questions avant de proposer une solution.": "At SD Sport et Santé, I coached both recreational and professional athletes. One habit from coaching has stayed with me in IT. I ask questions before proposing a solution.",
+  "Au ministère de la Justice, j’ai interrogé des agents du greffe, des magistrats et des équipes techniques sur leurs usages. À partir de ces entretiens réels, j’ai défendu devant un jury une proposition réseau pour un bâtiment fictif.": "At the French Ministry of Justice, I interviewed court clerks, judges and technical teams about their day-to-day work. I used those interviews to design a network for a fictional building and defended my proposal before a panel.",
+  "J’ai configuré Active Directory, DNS et DHCP derrière pfSense. Depuis Windows et Ubuntu, j’ai vérifié les paramètres reçus par DHCP puis la résolution des noms du domaine.": "I configured Active Directory, DNS and DHCP behind pfSense. From Windows and Ubuntu, I checked the settings assigned by DHCP and then tested domain name resolution.",
+  "Sur Windows, j’ai contrôlé les stratégies appliquées avec gpresult. J’ai aussi conservé une copie des sauvegardes hors du serveur. La restauration en réseau isolé reste à tester.": "On Windows, I checked the policies in effect with gpresult. I also kept a backup copy off the server. I still need to test recovery on an isolated network.",
+  "Comparer les tests des deux postes": "Compare the client checks",
+  "MongoDB redémarrait en boucle. Le code de sortie 132 m’a orienté vers le processeur du serveur, qui ne prenait pas en charge les instructions AVX.": "MongoDB kept restarting. Exit code 132 led me to check the server CPU, which lacked AVX support.",
+  "Pour ce laboratoire, j’ai utilisé MongoDB 4.4. J’ai ensuite envoyé un message avec logger depuis Ubuntu et retrouvé dans Graylog le texte et le nom du poste source.": "For this lab I used MongoDB 4.4. I then sent a message with logger from Ubuntu and found both the message and the source hostname in Graylog.",
+  "Suivre le test de collecte": "Follow the log collection test",
+  "La passerelle répondait, mais les serveurs restaient injoignables. Avec un masque /24, le poste les croyait sur son réseau local. En passant à /26, j’ai rétabli le routage entre VLAN.": "The gateway responded, but the servers were unreachable. A /24 mask made the workstation treat them as local. Changing it to /26 restored communication across VLANs.",
+  "Lors d’un autre test, plus de 40 % des paquets se perdaient. J’ai repéré deux routes par défaut. Après désactivation du Wi-Fi, les pertes ont disparu sur la liaison filaire.": "In another test, packet loss exceeded 40%. I found two default routes. After I disabled Wi-Fi, packet loss disappeared on the wired connection.",
+  "Voir les quatre diagnostics": "View all four diagnoses",
+  "Comment j’ai vérifié le résultat": "How I checked the result"
 }
