@@ -24,11 +24,11 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
   <PageHeader
     eyebrow="Référentiel BTS SIO — option SISR"
     title="Tableau de synthèse des compétences"
-    intro="Pour chaque compétence du référentiel, les réalisations qui la démontrent, puis le suivi des savoirs du bloc 1. Ce tableau est tenu à jour au fil de la formation."
+    intro="Pour chaque compétence du référentiel, les réalisations qui l’illustrent, puis le suivi des savoirs du bloc 1. Ce tableau est tenu à jour au fil de la formation."
   />
 
   <div class="container-page py-10">
-    <!-- Vue d'ensemble -->
+    <a href={url('e5/')} class="btn btn-primary mb-6">E5 · Ouvrir les six études de cas →</a>
     <ul class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Vue d'ensemble">
       {
         BLOCS.map((b) => {
@@ -52,7 +52,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
           <p class="text-sm font-bold">Savoirs du bloc 1</p>
           <p class="muted mt-0.5 text-sm">S1 à S18</p>
           <div class="dots mt-3">{TOUS_SAVOIRS.map((s) => <i class:list={[!s.valide && 'off']} />)}</div>
-          <p class="mt-2 text-sm"><strong>{nbSavoirs} / {TOUS_SAVOIRS.length}</strong> <span class="muted">savoirs validés</span></p>
+          <p class="mt-2 text-sm"><strong>{nbSavoirs} / {TOUS_SAVOIRS.length}</strong> <span class="muted">savoirs abordés</span></p>
         </a>
       </li>
     </ul>
@@ -105,8 +105,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
         <div>
           <h2 id="savoirs" class="text-xl font-extrabold tracking-tight scroll-mt-24">Savoirs du bloc 1 — S1 à S18</h2>
           <p class="muted mt-1.5 max-w-3xl">
-            Un savoir n'est marqué validé que s'il a été mis en œuvre lors d'un TP, d'un atelier ou d'un stage, avec sa
-            preuve. Les savoirs non validés sont à travailler d'ici l'examen.
+            Ce suivi personnel distingue les travaux documentés des points à approfondir. La validation des compétences relève du jury.
           </p>
         </div>
         <a href={SUIVI_PEDAGOGIQUE} rel="noopener" class="btn btn-ghost">Mon suivi pédagogique <ExternalLink class="size-4" aria-hidden="true" /></a>
@@ -125,7 +124,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
                       {s.titre}
                     </p>
                     {s.valide ? (
-                      <span class="tag shrink-0" style="--c: var(--ok); --c-soft: var(--ok-soft)">Validé</span>
+                      <span class="tag shrink-0" style="--c: var(--ok); --c-soft: var(--ok-soft)">{s.code === 'S4' ? 'Partiel' : 'Documenté'}</span>
                     ) : (
                       <span class="tag muted shrink-0" style="--c: var(--muted); --c-soft: var(--line)">À venir</span>
                     )}

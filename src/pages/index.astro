@@ -8,7 +8,6 @@ import RealisationCard from '@/components/RealisationCard.astro';
 import BrandIcon from '@/components/BrandIcon.astro';
 import { SITE } from '@/config/site';
 import { BLOCS, COMPETENCE_IDS } from '@/config/referentiel';
-import { TOUS_SAVOIRS } from '@/config/savoirs';
 import { EXPERIENCES, SEMAINES_STAGE_INFO } from '@/config/parcours';
 import { url } from '@/utils/url';
 
@@ -20,7 +19,9 @@ const synthese = veille.find((v) => v.data.type === 'synthese');
 
 const couvertes = new Set(realisations.flatMap((r) => r.data.competences as string[]));
 const nbCouvertes = COMPETENCE_IDS.filter((c) => couvertes.has(c)).length;
-const nbSavoirs = TOUS_SAVOIRS.filter((s) => s.valide).length;
+const bloc1 = BLOCS[0].competences.filter(c => couvertes.has(c.id));
+const selection = ['centralisation-', 'deploiement-', 'reseau-', 'installation-glpi-', 'filtrage-', 'messagerie-']
+  .flatMap(prefix => realisations.filter(r => r.id.startsWith(prefix)));
 const stage = EXPERIENCES[0];
 
 const competences = [
@@ -48,17 +49,16 @@ const competences = [
     <div class="container-page grid items-center gap-12 py-14 md:grid-cols-[1.25fr_0.9fr] md:py-20">
       <div>
         <p class="eyebrow">{SITE.role}</p>
-        <h1 class="h1 mt-3">Réseaux, systèmes et cybersécurité.</h1>
+        <h1 class="h1 mt-3">Infrastructures et cybersécurité défensive.</h1>
         <p class="lead mt-5 max-w-[34em]">
-          En reconversion après une première carrière dans les métiers de la forme, je me forme à l'administration
-          des systèmes et des réseaux au lycée Henri Matisse de Cugnaux, et je m'oriente vers la cybersécurité.
+          Après une première expérience de coach sportif, je me forme à l’administration des systèmes et des réseaux. De la recherche de pannes en stage à l’analyse de journaux avec Graylog, je veux comprendre comment protéger les services dont dépendent les utilisateurs.
         </p>
         <p class="mt-7 text-sm font-bold">Je recherche</p>
         <ul class="mt-2 flex flex-wrap gap-2.5">{SITE.rechercheCourte.map((r) => <li class="seek">{r}</li>)}</ul>
         <div class="mt-8 flex flex-wrap gap-2.5">
           <a href={url('realisations/')} class="btn btn-primary">Voir mes réalisations <ArrowRight class="size-4" aria-hidden="true" /></a>
-          <a href={url('competences/')} class="btn btn-ghost">Tableau de synthèse</a>
-          {SITE.cv && <a href={url(SITE.cv)} download class="btn btn-ghost"><Download class="size-4" aria-hidden="true" /> CV</a>}
+          <a href={url('e5/')} class="btn btn-ghost">Jury BTS · E5</a>
+          {SITE.cv && <a href={url(SITE.cv)} download class="btn btn-ghost"><Download class="size-4" aria-hidden="true" /> CV · PDF</a>}
         </div>
       </div>
 
@@ -70,6 +70,7 @@ const competences = [
             <p class="muted text-sm">BTS SIO SISR · 2025 – 2027</p>
           </div>
         </div>
+        <a lang="en" class="mt-4 inline-block text-sm font-bold text-[var(--brand-2)] underline underline-offset-4" href={url('en/')}>English profile &amp; projects →</a>
         <ul class="mt-5 space-y-4 text-[0.95rem]">
           <li class="flex gap-3">
             <span class="tile tile-sm"><MapPin class="size-[1.05rem]" aria-hidden="true" /></span>
@@ -100,7 +101,7 @@ const competences = [
     <ul class="relative -mt-8 grid grid-cols-2 gap-3.5 md:grid-cols-4" aria-label="Chiffres clés">
       <li class="stat"><b>{realisations.length}</b><span>réalisations documentées</span></li>
       <li class="stat"><b>{nbCouvertes} / {COMPETENCE_IDS.length}</b><span>compétences du référentiel illustrées</span></li>
-      <li class="stat"><b>{nbSavoirs} / {TOUS_SAVOIRS.length}</b><span>savoirs du bloc 1 validés</span></li>
+      <li class="stat"><b>{bloc1.length} / {BLOCS[0].competences.length}</b><span>compétences du bloc 1 illustrées</span></li>
       <li class="stat"><b>{SEMAINES_STAGE_INFO} sem.</b><span>de stage au Ministère de la Justice</span></li>
     </ul>
   </div>
@@ -116,7 +117,7 @@ const competences = [
       <a href={url('realisations/')} class="btn btn-ghost">Toutes les réalisations ({realisations.length}) <ArrowRight class="size-4" aria-hidden="true" /></a>
     </div>
     <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-      {realisations.slice(0, 6).map((r) => <li><RealisationCard r={r} /></li>)}
+      {selection.map((r) => <li><RealisationCard r={r} /></li>)}
     </ul>
   </section>
 
@@ -214,7 +215,7 @@ const competences = [
   <section class="container-page mt-20" aria-labelledby="t-contact">
     <div class="card panel-brand grid items-center gap-6 p-8 md:grid-cols-[1fr_auto] md:p-10">
       <div>
-        <h2 id="t-contact" class="h2">Une proposition de stage ou d'alternance ?</h2>
+        <h2 id="t-contact" class="h2">Une proposition d'alternance ?</h2>
         <p class="muted mt-2">Le plus simple est de m'écrire par e-mail.</p>
       </div>
       <div class="flex flex-wrap gap-2.5">

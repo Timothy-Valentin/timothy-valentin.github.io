@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import { BLOCS, CONTEXTES } from '@/config/referentiel';
+import { url } from '@/utils/url';
+const fiches = (await getCollection('realisations', ({data}) => !data.draft)).sort((a,b) => a.data.ordre-b.data.ordre);
+const rapport = 'documents/rapport-de-stage-ministere-justice.pdf#page=';
+const carnet = 'carnet-technique.pdf#page=';
+const cas = [
+ ['GLPI · En binôme','J’ai comparé la saisie manuelle du parc et l’inventaire. La qualité des données dépend aussi de la personne autorisée à les modifier.','installation-glpi-ubuntu','Profils GLPI · p. 2',carnet+'2'],
+ ['Justice · Maquette physique','La passerelle répondait, mais les serveurs restaient injoignables. J’ai corrigé le masque du poste de /24 à /26. Le rapport détaille les quatre diagnostics.','deploiement-reseau-nouveau-batiment-justice','Incidents · p. 22',rapport+'22'],
+ ['Siesta Bar · Formation','J’ai construit trois pages, travaillé les titres et les alternatives textuelles, puis intégré un jeu JavaScript. Les captures montrent les interactions locales.','siesta-bar','Interface · p. 3',carnet+'3'],
+ ['Justice · Étude de conception','J’ai recueilli les besoins auprès de professionnels et défendu une proposition pour un bâtiment fictif. Le planning présente les dépendances entre huit phases.','deploiement-reseau-nouveau-batiment-justice','Planning · p. 24',rapport+'24'],
+ ['Infrastructure · Formation','J’ai mis en service un domaine Windows et vérifié l’adressage et la résolution de noms depuis Windows et Ubuntu. La restauration des VM reste à tester.','reseau-entreprise-proxmox-ad-pfsense','Suivi des sauvegardes','competences/#S4'],
+ ['Portfolio · Projet personnel','J’ai remplacé une première version WordPress par un site statique et organisé mes réalisations par compétence. Ma veille sur les passkeys complète ce travail.','portfolio-github-pages','Consulter ma veille','veille/']
+];
+const bloc = BLOCS[0].competences;
+---
+<BaseLayout title="E5 · Dossier de compétences" description="Timothy Valentin, BTS SIO SISR. Six situations du bloc 1, pièces justificatives et correspondance avec les réalisations.">
+  <PageHeader eyebrow="BTS SIO SISR · Session 2027 · Épreuve E5" title="Support et mise à disposition de services informatiques" intro="Six situations pour explorer le bloc 1. Chaque fiche précise le contexte, mon intervention et les limites du résultat." />
+  <div class="container-page py-10">
+    <nav aria-label="Documents E5" class="mb-9 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="#matrice">Tableau des réalisations ↓</a>
+      <a class="btn btn-ghost" href={url(rapport+'1')}>Rapport de stage · PDF</a>
+      <a class="btn btn-ghost" href={url('carnet-technique.pdf')}>Carnet technique · PDF</a>
+    </nav>
+    <ol class="grid gap-5 md:grid-cols-2">
+      {bloc.map((item,i) => <li class="card flex flex-col gap-3 p-6">
+        <p class="eyebrow">0{i+1} / {cas[i][0]}</p>
+        <h2 class="text-xl font-extrabold tracking-tight">{item.label}</h2>
+        <p class="muted grow">{cas[i][1]}</p>
+        <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--line)] pt-4 text-sm font-bold text-[var(--brand-2)]">
+          <a class="hover:underline" aria-label={'Fiche · '+item.label} href={url('realisations/'+cas[i][2]+'/')}>Lire la fiche →</a>
+          <a class="hover:underline" href={url(cas[i][4])}>{cas[i][3]} →</a>
+        </div>
+      </li>)}
+    </ol>
+    <h2 class="h2 mt-14 scroll-mt-24" id="matrice">Tableau des réalisations</h2>
+    <p class="muted mt-3 mb-5 max-w-3xl">Les numéros renvoient aux six compétences ci-dessus. Ce tableau de lecture personnel complète les documents d’examen. Les travaux exclusivement liés aux blocs 2 et 3 sont signalés à part.</p>
+    <ul class="card divide-y divide-[var(--line)]">
+      {fiches.map(r => {
+        const ids=bloc.flatMap((b,i)=>(r.data.competences as string[]).includes(b.id)?[i]:[]);
+        return <li class="grid gap-2 p-4 md:grid-cols-[1fr_1fr_1fr] md:items-center">
+          <a class="font-bold hover:underline" href={url('realisations/'+r.id+'/')}>{r.data.court} →</a>
+          <span class="muted text-sm">{CONTEXTES[r.data.contexte]} · {r.data.periode}</span>
+          <div class="flex gap-2">{ids.length ? ids.map(i=><a class="pill" aria-label={bloc[i].label} title={bloc[i].label} href={url('competences/#'+bloc[i].id)}>0{i+1}</a>):<span class="muted text-sm">Hors bloc 1</span>}</div>
+        </li>
+      })}
+    </ul>
+    <a class="btn btn-ghost mt-6" href={url('competences/')}>Consulter les trois blocs →</a>
+  </div>
+</BaseLayout>
+<style>@media print {li{break-inside:avoid} nav{display:none} .container-page{padding:0}}</style>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { url } from '@/utils/url';
+const studies = [
+ ['Log management lab','Why did MongoDB keep restarting?', 'I traced exit code 132 to an illegal instruction. The host processor lacked AVX support. I used MongoDB 4.4 temporarily in the lab and confirmed that a test message reached Graylog.', 'For production, I would choose supported hardware and software and use encrypted transport for logs.', 'centralisation-logs-graylog-opensearch'],
+ ['French Ministry of Justice · Five-week internship','How did I isolate a network fault?', 'I interviewed staff to design a network for a fictional courthouse. On a physical test bench, a client could reach its gateway but failed to reach remote servers. I corrected its subnet mask from /24 to /26.', 'A successful gateway ping only answered one question. I still needed to check which destinations the client treated as local.', 'deploiement-reseau-nouveau-batiment-justice'],
+ ['Virtual infrastructure lab','How did I check the service from a user’s perspective?', 'I configured Active Directory, DNS and DHCP behind a pfSense firewall on Proxmox. I checked addressing and name resolution from Windows and Ubuntu clients and domain access from Windows.', 'I copied the VM backups off the host. My next step is to restore a VM in isolation and measure recovery time.', 'reseau-entreprise-proxmox-ad-pfsense']
+];
+---
+<BaseLayout title="Timothy Valentin · Infrastructure and security" description="IT infrastructure student seeking a cybersecurity apprenticeship in Toulouse from September 2027.">
+  <article lang="en" class="container-page py-14">
+    <p class="eyebrow">Timothy Valentin · Toulouse, France</p>
+    <h1 class="h1 mt-4 max-w-4xl">Infrastructure and defensive security</h1>
+    <p class="lead mt-6 max-w-3xl">I’m a second-year BTS SIO student specialising in systems and networks. I’m looking for an apprenticeship in Toulouse starting in September 2027, with a focus on monitoring and securing IT services in industrial environments.</p>
+    <div class="my-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href={'mailto:'+SITE.email}>Contact me</a>
+      <a class="btn btn-ghost" href={url('cv-timothy-valentin.pdf')}>CV in French · PDF</a>
+      <a class="btn btn-ghost" lang="fr" href={url('')}>Retour à l’accueil</a>
+    </div>
+    <h2 class="h2 mt-14 mb-6">Selected projects</h2>
+    <div class="grid gap-5">{studies.map(([type,title,work,lesson,slug])=><section class="card grid gap-6 p-6 md:grid-cols-[1fr_1.6fr] md:p-8">
+      <div><p class="eyebrow">{type}</p><h3 class="mt-3 text-2xl font-bold tracking-tight">{title}</h3></div>
+      <div><p>{work}</p><p class="muted mt-3">{lesson}</p><a class="mt-5 inline-block font-bold text-[var(--brand-2)] hover:underline" href={url('realisations/'+slug+'/')}>Read the case study in French →</a></div>
+    </section>)}</div>
+  </article>
+</BaseLayout>
