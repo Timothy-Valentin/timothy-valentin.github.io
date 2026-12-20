@@ -100,7 +100,9 @@ travaux pratiques — dont le [réseau d'entreprise complet](../reseau-entrepris
 
 Sur un seul serveur physique, je peux faire tourner plusieurs machines virtuelles avec des systèmes différents. Ce que j’apprécie le plus, c’est de retrouver mes VM Debian, Ubuntu et Kali Linux dans une même interface web. Je peux passer de l’une à l’autre, ouvrir leur console et suivre les ressources que chacune utilise.
 
-Pour travailler en équipe, je trouve particulièrement utile de pouvoir partager un même environnement. Avec un compte par personne et des droits limités aux VM nécessaires, chacun peut intervenir sur sa partie du projet. Si un VPN donne accès au réseau du laboratoire, on peut aussi travailler à distance en même temps.
+Au quotidien, j’utilise OpenVPN pour accéder à distance au réseau du lycée, notamment pour le projet ATP que je mène en binôme. Nous pouvons ainsi travailler en même temps sur les machines virtuelles du laboratoire. Pour ce projet, je m’appuie aussi sur une assistance IA.
+
+Ce que j’apprécie dans cette organisation, c’est que mon binôme et moi pouvons travailler sur le même environnement, chacun depuis son poste. Proxmox permet d’attribuer à chacun un compte avec des droits adaptés aux VM dont il a besoin.
 
 Par exemple, je pourrais configurer un service sur une VM pendant qu’un collègue le teste depuis une autre. On pourrait alors comparer immédiatement ce qu’il voit côté client avec les journaux du serveur. Si nous devions modifier la même VM, nous nous répartirions les changements pour éviter de perturber le test.
 
