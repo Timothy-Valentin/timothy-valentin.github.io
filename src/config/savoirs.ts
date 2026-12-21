@@ -115,6 +115,8 @@ export const ACTIVITES: Activite[] = [
       {
         code: 'S14', titre: 'Gestion de projet', valide: false,
         detail: 'Planification (cycle en V, Gantt) et démarches agiles (Scrum, Kanban).',
+        preuve: 'Pour le bâtiment fictif, j’ai ordonné huit phases en précisant les intervenants et les prérequis. Le planning est prévisionnel. Je n’ai pas piloté les travaux.',
+        liens: [{ label: 'Planning du stage · p. 24', href: 'documents/rapport-de-stage-ministere-justice.pdf#page=24' }],
       },
       {
         code: 'S15', titre: 'Outils de suivi de projet', valide: false,
@@ -135,6 +137,8 @@ export const ACTIVITES: Activite[] = [
       {
         code: 'S17', titre: 'Validation et recette', valide: false,
         detail: 'Jeux d’essais, tests d’acceptation, procès-verbal de recette.',
+        preuve: 'J’ai vérifié le DHCP et le DNS depuis deux systèmes clients et contrôlé la réception d’un message dans Graylog. Ces tests sont ciblés. Il reste à formaliser une recette avec des critères d’acceptation.',
+        liens: [{ label: 'Contrôles Windows et Ubuntu', href: 'realisations/reseau-entreprise-proxmox-ad-pfsense/#vérifications' }, { label: 'Test Graylog', href: 'realisations/centralisation-logs-graylog-opensearch/#3-validation' }],
       },
     ],
   },
