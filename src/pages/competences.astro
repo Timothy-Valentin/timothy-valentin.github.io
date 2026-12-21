@@ -52,7 +52,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
           <p class="text-sm font-bold">Savoirs du bloc 1</p>
           <p class="muted mt-0.5 text-sm">S1 à S18</p>
           <div class="dots mt-3">{TOUS_SAVOIRS.map((s) => <i class:list={[!s.valide && 'off']} />)}</div>
-          <p class="mt-2 text-sm"><strong>{nbSavoirs} / {TOUS_SAVOIRS.length}</strong> <span class="muted">savoirs abordés</span></p>
+          <p class="mt-2 text-sm"><strong>{nbSavoirs} / {TOUS_SAVOIRS.length}</strong> <span class="muted">savoirs inscrits au suivi pédagogique comme acquis ou partiellement acquis</span></p>
         </a>
       </li>
     </ul>
@@ -118,7 +118,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
             <ul class="mt-3 grid gap-3 md:grid-cols-2">
               {a.savoirs.map((s) => (
                 <li id={s.code} class:list={['card scroll-mt-24 target:border-[var(--brand-2)]', !s.valide && 'bg-[var(--bg-soft)]']}>
-                  <div class="flex items-start justify-between gap-3">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
                     <p class="font-bold">
                       <span class="mr-1.5 rounded-md bg-[var(--brand-soft)] px-1.5 py-0.5 text-sm text-[var(--brand-2)]">{s.code}</span>
                       {s.titre}
@@ -126,7 +126,7 @@ const lien = (href: string) => (href.startsWith('http') ? href : url(href));
                     {s.valide ? (
                       <span class="tag shrink-0" style="--c: var(--ok); --c-soft: var(--ok-soft)">{s.code === 'S4' ? 'Partiel' : 'Documenté'}</span>
                     ) : (
-                      <span class="tag muted shrink-0" style="--c: var(--muted); --c-soft: var(--line)">À venir</span>
+                      <span class="tag muted shrink-0" style="--c: var(--muted); --c-soft: var(--line)">{s.preuve ? 'En cours' : 'À venir'}</span>
                     )}
                   </div>
                   <p class="muted mt-1.5 text-sm">{s.detail}</p>
