@@ -8,7 +8,7 @@ const fiches = (await getCollection('realisations', ({data}) => !data.draft)).so
 const rapport = 'documents/rapport-de-stage-ministere-justice.pdf#page=';
 const carnet = 'carnet-technique.pdf#page=';
 const cas = [
- ['GLPI · En binôme','J’ai comparé la saisie manuelle du parc et l’inventaire. La qualité des données dépend aussi de la personne autorisée à les modifier.','installation-glpi-ubuntu','Profils GLPI · p. 2',carnet+'2'],
+ ['GLPI · En binôme','J’ai comparé la saisie manuelle du parc et l’inventaire. La qualité des données dépend aussi de la personne autorisée à les modifier.','installation-glpi-ubuntu','Profils et droits dans GLPI','competences/#S2'],
  ['Justice · Maquette physique','La passerelle répondait, mais les serveurs restaient injoignables. J’ai corrigé le masque du poste de /24 à /26. Le rapport détaille les quatre diagnostics.','deploiement-reseau-nouveau-batiment-justice','Incidents · p. 22',rapport+'22'],
  ['Siesta Bar · Formation','J’ai construit trois pages, travaillé les titres et les alternatives textuelles, puis intégré un jeu JavaScript. Les captures montrent les interactions locales.','siesta-bar','Interface · p. 3',carnet+'3'],
  ['Justice · Étude de conception','J’ai recueilli les besoins auprès de professionnels et défendu une proposition pour un bâtiment fictif. Le planning présente les dépendances entre huit phases.','deploiement-reseau-nouveau-batiment-justice','Planning · p. 24',rapport+'24'],
@@ -38,13 +38,27 @@ const counts = bloc.map((skill,i) => {
 const outside = matrix.filter(row => !row.ids.length).length;
 ---
 <BaseLayout title="E5 · Dossier de compétences" description="Timothy Valentin, BTS SIO SISR. Six situations du bloc 1, pièces justificatives et correspondance avec les réalisations.">
-  <PageHeader eyebrow="BTS SIO SISR · Session 2027 · Épreuve E5" title="Support et mise à disposition de services informatiques" intro="Six situations pour explorer le bloc 1. Chaque fiche précise le contexte, mon intervention et les limites du résultat." />
+  <PageHeader eyebrow="BTS SIO SISR · Session 2027 · Épreuve E5" title="Support et mise à disposition de services informatiques" intro="En formation et en stage, voici comment j’ai appris à qualifier une demande, diagnostiquer une panne et vérifier le service rendu." />
   <div class="container-page py-10">
     <nav aria-label="Documents E5" class="mb-9 flex flex-wrap gap-3">
       <a class="btn btn-primary" href="#matrice">Tableau des réalisations ↓</a>
       <a class="btn btn-ghost" href={url(rapport+'1')}>Rapport de stage · PDF</a>
       <a class="btn btn-ghost" href={url('carnet-technique.pdf')}>Carnet technique · PDF</a>
     </nav>
+    <section class="progression mb-9" aria-labelledby="progression">
+      <h2 class="text-xl font-extrabold" id="progression">Ma progression en support informatique</h2>
+      <ol class="mt-4 grid gap-4 md:grid-cols-3">
+        <li><h3>01 · Qualifier la demande</h3>
+          <p>Dans le ticket GLPI simulé en binôme, l’urgence est très haute. Il manque pourtant une information pour fixer la priorité. Combien de postes sont touchés ?</p>
+          <a class="link" href={url(carnet+'2')}>Ticket et retour utilisateur · p. 2</a></li>
+        <li><h3>02 · Isoler la cause</h3>
+          <p>En stage, la passerelle répondait. J’ai comparé le masque du poste au plan d’adressage pour comprendre pourquoi le trafic ne quittait pas le réseau local.</p>
+          <a class="link" href="#incidents">Du symptôme à la correction ↓</a></li>
+        <li><h3>03 · Vérifier le service</h3>
+          <p>Dans Graylog, j’ai retrouvé le message envoyé depuis Ubuntu et identifié son émetteur. Ce test prouve la réception de ce message. Il ne garantit pas la livraison de tous les événements UDP.</p>
+          <a class="link" href={url('realisations/centralisation-logs-graylog-opensearch/#3-validation')}>Voir le test de collecte</a></li>
+      </ol>
+    </section>
     <ol class="cases grid gap-5 md:grid-cols-2">
       {bloc.map((item,i) => <li id={item.id} class="card flex flex-col gap-3 p-6">
         <p class="eyebrow">0{i+1} / {cas[i][0]}</p>
@@ -88,6 +102,12 @@ const outside = matrix.filter(row => !row.ids.length).length;
   </div>
 </BaseLayout>
 <style>
+.progression li{border-left:3px solid var(--brand-2);padding:.25rem 1rem;display:flex;flex-direction:column;gap:.6rem;font-size:.95rem;min-width:0}
+.progression h3{font-weight:750}
+.progression p{color:var(--muted);flex:1}
+.progression a{align-self:flex-start}
+@media print{.progression{display:none}}
+
 .cases li:target{outline:2px solid var(--brand-2);outline-offset:3px}
 .evidence-link{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 1rem;border-radius:.75rem;color:var(--brand-2);background:var(--bg-soft);font-weight:650;font-size:.95rem}
 .evidence-link:hover span:first-child{text-decoration:underline;text-underline-offset:.2em}
