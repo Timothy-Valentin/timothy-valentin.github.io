@@ -25,6 +25,7 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
       <div>
         <p class="text-xs font-bold tracking-wide uppercase">Veille active depuis le 21 décembre 2026</p>
         <h2 id="problematique" class="mt-2 text-xl font-bold">Comment déléguer des tâches à un agent IA tout en gardant la maîtrise de ses accès et de ses décisions ?</h2>
+        <a class="link mt-4 mr-5 inline-block" href="#apprentissage">Lire la note sur l’apprentissage des agents</a>
         <a class="link mt-4 inline-block" href="#archives">Retrouver ma veille sur les passkeys</a>
       </div>
     </section>
@@ -64,6 +65,28 @@ const fiches = (await getCollection('veille', ({ data }) => !data.draft)).sort(
         <h2 class="text-xl font-bold">Mon journal de veille</h2>
         <p class="muted mt-3 leading-relaxed">21 décembre 2026 · Après les passkeys, je passe de la question « Qui se connecte ? » à « Que peut faire un agent une fois connecté ? ». C’est le fil conducteur de cette première synthèse.</p>
         <p class="muted mt-3 leading-relaxed">Pour chaque nouvelle étude, je veux relever les outils disponibles, les droits accordés, ce qui a réellement été observé et les limites du test. Je comparerai ces éléments avec une seconde source avant de modifier ma synthèse.</p>
+      </article>
+      <article id="apprentissage" class="card md:col-span-2 scroll-mt-24">
+        <p class="eyebrow">22 décembre 2026 · Lecture croisée</p>
+        <h2 class="mt-2 text-2xl font-bold">Un agent qui progresse s’est-il réentraîné ?</h2>
+        <p class="muted mt-3 max-w-3xl">Un agent réussit au deuxième essai. Pour comprendre pourquoi, il faut savoir ce qui a changé entre les deux tentatives. Deux études illustrent des mécanismes différents.</p>
+        <div class="grid md:grid-cols-2 gap-4 my-5">
+          <section class="rounded-xl p-5 bg-[var(--bg-soft)]">
+            <h3 class="font-bold">Reflexion · Conserver une explication</h3>
+            <p class="muted my-3">L’agent formule un retour écrit sur son essai et le conserve pour la tentative suivante. Cette mémoire lui fournit un contexte différent, sans changer les poids du modèle.</p>
+            <a class="link" href="https://arxiv.org/abs/2303.11366">Shinn et al. · 2023 ↗</a>
+          </section>
+          <section class="rounded-xl p-5 bg-[var(--bg-soft)]">
+            <h3 class="font-bold">Voyager · Réutiliser une procédure</h3>
+            <p class="muted my-3">Dans Minecraft, l’agent enrichit une bibliothèque de programmes qu’il peut réutiliser. La progression se trouve ici dans les procédures sauvegardées. Les auteurs utilisent GPT-4 sans ajuster ses paramètres.</p>
+            <a class="link" href="https://arxiv.org/abs/2305.16291">Wang et al. · 2023 ↗</a>
+          </section>
+        </div>
+        <h3 class="font-bold">Quel risque pour une équipe informatique ?</h3>
+        <p class="muted mt-2">Sur ma maquette, désactiver le Wi-Fi a fait disparaître les pertes de paquets. Si un agent mémorisait cette correction sans son contexte, il pourrait la proposer à un utilisateur dont le Wi-Fi est le seul accès au réseau. Je voudrais conserver avec chaque procédure ses conditions d’application, sa source et la date de sa dernière vérification.</p>
+        <p class="muted mt-3">Ces études montrent deux façons de progresser sur des tâches précises. Elles laissent ouverte la question d’un système capable de transformer seul ses propres objectifs.</p>
+        <a class="link inline-block mt-4" href={url('diagnostic/#routes')}>Revoir le cas des deux routes par défaut →</a>
+        <p class="muted mt-4 text-sm">Synthèse préparée avec une assistance IA à partir des résumés des deux publications. L’application au support est un scénario de réflexion.</p>
       </article>
     </section>
     <section class="mt-4.5 grid gap-4.5 md:grid-cols-[1.3fr_1fr]" aria-label="Outils de veille">
