@@ -1,0 +1,133 @@
+---
+import { Monitor, Router, Server, Network, Cable, EthernetPort, ArrowRight, FileText, ArrowLeft, ChevronRight } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { url } from '@/utils/url';
+const icon = {pc:Monitor, router:Router, server:Server, network:Network, cable:Cable, switch:EthernetPort};
+const incidents = [
+{ id: "cordon", label: "Liaison WAN", layer: "Couche 1 · Physique", title: "Le réseau voisin ne répond plus", symptom: "Le trafic avec le réseau de mon binôme s’arrête. Le voyant de l’interface Ethernet est éteint.", decision: "Une interface désactivée peut produire le même symptôme. J’ai vérifié sa configuration avant de suivre le câble derrière la baie.", action: "Le cordon RJ45 était entaillé. Je l’ai remplacé. Le voyant s’est rallumé et le trafic a repris.", lesson: "Un voyant allumé confirme le lien physique. Pour valider le service, je vérifie aussi que le trafic passe entre les deux réseaux.", before: "Lien interrompu", after: "Trafic rétabli",
+    nodes: ["Routeur A", "Cordon RJ45", "Routeur B"], icons: [icon.router, icon.cable, icon.router], fault: 1 },
+{ id: "vlan", label: "VLAN de gestion", layer: "Couche 2 · Commutation", title: "Le commutateur reste inaccessible", symptom: "La passerelle des utilisateurs répond, mais le commutateur ne répond ni au ping ni en SSH sur son réseau de gestion.", decision: "Ces deux flux empruntent des VLAN différents. Depuis la console locale, j’ai vérifié la configuration après son écrasement. Le VLAN 99 manquait sur le trunk et certains ports étaient désactivés.", action: "J’ai réautorisé le VLAN 99 sur le trunk et réactivé les ports concernés. La correction portait sur le chemin de gestion.", lesson: "Pour contrôler cette correction, je testerais séparément la joignabilité de l’interface et l’ouverture d’une session SSH autorisée.", before: "VLAN 99 absent", after: "VLAN 99 autorisé",
+    nodes: ["Poste admin", "Trunk", "Commutateur"], icons: [icon.pc, icon.network, icon.switch], fault: 1 },
+{ id: "masque", label: "Masque réseau", layer: "Couche 3 · Adressage", title: "La passerelle répond, les serveurs non", symptom: "Un seul poste de test joint sa passerelle sans parvenir à contacter les serveurs situés dans les autres VLAN.", decision: "J’ai comparé le masque du poste au plan d’adressage. Avec un /24, le poste considère certaines adresses distantes comme locales. Il cherche alors directement leur adresse MAC au lieu de passer par le routeur.", action: "J’ai corrigé le masque en /26 sur le poste. Pour ces destinations, le poste transmet désormais les paquets à sa passerelle.", lesson: "Le test qui compte ici est celui d’un serveur distant. Un nouveau ping vers la passerelle aurait donné le même résultat avant et après.", before: "/24 · Destination supposée locale", after: "/26 · Envoi via la passerelle",
+    nodes: ["Poste", "Passerelle", "Serveur"], icons: [icon.pc, icon.router, icon.server], fault: 0 },
+{ id: "routes", label: "Pertes réseau", layer: "Couche 3 · Routage", title: "Les sessions SSH se figent", symptom: "Plus de 40 % des paquets sont perdus pendant le test vers les commutateurs. Les sessions SSH se bloquent par intermittence.", decision: "La table de routage du poste montre deux routes par défaut. Le câble est branché et le Wi-Fi est aussi actif. J’ai voulu savoir si le problème persistait avec une seule interface active.", action: "J’ai désactivé le Wi-Fi sur le poste de test et conservé la liaison filaire. Les pertes ont disparu pendant la vérification.", lesson: "Deux routes par défaut peuvent coexister. C’est la comparaison sur cette maquette qui m’a permis de retenir cette piste, sans en faire une règle générale.", before: "Deux routes · Plus de 40 % de pertes", after: "Ethernet seul · 0 % sur le test",
+    nodes: ["Poste", "Route", "Commutateur"], icons: [icon.pc, icon.network, icon.switch], fault: 0 }
+];
+const fiche='realisations/deploiement-reseau-nouveau-batiment-justice/';
+---
+<BaseLayout title="Quatre diagnostics réseau" description="Quatre pannes résolues sur une maquette pendant mon stage au ministère de la Justice. Du symptôme à la vérification, avec les extraits du rapport.">
+ <div class="container-page py-10" data-cases>
+  <a class="muted text-sm hover:underline inline-flex gap-2 items-center" href={url(fiche)}><ArrowLeft size={16}/> Retour à la fiche de stage</a>
+  <p class="eyebrow mt-7">Ministère de la Justice · Stage 2026</p>
+  <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mt-2">Quatre pannes sur une maquette</h1>
+  <p class="muted max-w-3xl mt-4 leading-relaxed">Ces pannes ont été provoquées sur une maquette physique. J’ai simplifié les schémas pour montrer le raisonnement sans reproduire le réseau du ministère.</p>
+  <div class="layout">
+   <nav aria-label="Choisir un incident">
+    {incidents.map((c,i)=><a href={'#'+c.id} data-choose><span>0{i+1}</span>{c.label}<ChevronRight size={17} aria-hidden="true"/></a>)}
+   </nav>
+   <div class="min-w-0">
+   {incidents.map((c,i)=><article class="card case" id={c.id} data-case tabindex="-1">
+    <p class="eyebrow">{c.layer}</p>
+    <h2 class="text-2xl font-bold mt-2 tracking-tight">{c.title}</h2>
+    <p class="muted mt-2">{c.symptom}</p>
+    <div class="map" data-map>
+     <div class="controls" hidden>
+      <button type="button" aria-pressed="true">Avant correction</button>
+      <button type="button" aria-pressed="false">Après correction</button>
+     </div>
+     <div class="route" aria-hidden="true">
+     {c.nodes.map((n,j)=>{const Node=c.icons[j];return <div class="point">
+        {j<2 && <span class:list={['wire',j===c.fault?'fault':j>c.fault?'away':'']}><i/></span>}
+        <span class="device"><Node size={27} stroke-width={1.6}/></span><strong>{n}</strong>
+     </div>})}
+     </div>
+     <div aria-live="polite" aria-atomic="true" class="outcome"><p>{c.before}</p><p>{c.after}</p></div>
+    </div>
+    <dl>{[['L’indice décisif',c.decision],['Mon intervention',c.action],['Ce que je retiens',c.lesson]].map(([k,v])=><div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <div class="sources">
+     <a class="link" href={url('documents/rapport-de-stage-ministere-justice.pdf#page=22')}><FileText size={17} aria-hidden="true"/>Rapport de stage · p. 22</a>
+     {i===2 && <a class="link" href={url('documents/rapport-de-stage-ministere-justice.pdf#page=19')}>Plan d’adressage · p. 19</a>}
+     <a href={'#'+incidents[(i+1)%incidents.length].id} class="link next">{i===3 ? 'Premier incident':'Incident suivant'} <ArrowRight size={17}/></a>
+    </div>
+   </article>)}
+   </div>
+  </div>
+  <footer class="flex flex-wrap gap-3 mt-6">
+    <a class="btn btn-ghost" href={url('e5/#incidents')}>E5 · Gestion des incidents</a>
+    <a class="btn btn-ghost" href={url('realisations/centralisation-logs-graylog-opensearch/#3-validation')}>Poursuivre avec Graylog <ArrowRight size={16}/></a>
+  </footer>
+ </div>
+</BaseLayout>
+<style>
+.layout{display:grid;grid-template-columns:15rem minmax(0,1fr);align-items:start;gap:1.55rem;margin-top:2rem}
+nav{scroll-margin-top:1rem;display:grid;gap:.45rem;position:sticky;top:6rem}
+nav a,.sources,.sources a,.controls{display:flex;align-items:center;gap:.65rem}
+nav a{font-size:.94rem;font-weight:650;border-radius:.85rem;padding:.95rem .8rem;border:1px solid var(--line);line-height:1.35}
+nav a span{font:600 .79rem var(--font-mono);color:var(--brand-2)}
+nav a:hover{background:var(--bg-soft)}
+nav a[aria-current]{background:var(--brand);color:var(--on-brand);border-color:transparent}
+nav a[aria-current] span{color:inherit}
+nav a :global(svg){margin-left:auto;flex-shrink:0}
+.case{padding:clamp(1.05rem,3vw,2rem);scroll-margin-top:1rem}
+.case:focus{outline:none}
+.case:not([hidden])+.case:not([hidden]){margin-top:1rem}
+.map{background:radial-gradient(ellipse at 75% 0%,#1b4964,transparent 72%),#0d203b;border-radius:1rem;margin:1.35rem 0;padding:1.15rem .65rem;color:#eff8ff}
+.controls{width:fit-content;max-width:100%;margin:auto;gap:.15rem;background:#08192c;border-radius:.72rem;padding:.22rem}
+[hidden]{display:none!important}
+.controls button{cursor:pointer;min-height:40px;padding:.5rem .85rem;border-radius:.55rem;color:#cddced;font-size:.86rem;font-weight:650}
+.controls button[aria-pressed=true]{background:#e5f4ff;color:#102442}
+.controls button:focus-visible{outline:2px solid #6df6db}
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1.4rem auto 1rem;max-width:37rem}
+.point{display:grid;position:relative;align-content:start;justify-items:center;gap:.55rem;font-size:.86rem;text-align:center;overflow-wrap:anywhere}
+.device{display:grid;place-items:center;width:3.55rem;height:3.55rem;border-radius:1rem;border:1px solid #6592af;color:#adddf8;background:#112c49;position:relative}
+.wire{position:absolute;height:2px;background:#67e6cb;width:100%;left:50%;top:1.75rem;transform:translateY(-50%)}
+.wire i{display:block;width:8px;height:8px;position:absolute;left:50%;top:50%;border:solid #67e6cb;border-width:2px 2px 0 0;transform:translate(-50%,-50%) rotate(45deg)}
+.map:not(.fixed) .away{background:none;border-top:2px dotted #7992a8}
+.map:not(.fixed) .away i{display:none}
+.map:not(.fixed) .fault{background:#ffb789}
+.map:not(.fixed) .fault i{border:0;transform:translate(-50%,-50%);width:1.4rem;height:1.4rem;background:#ffbc91;border-radius:50%;display:grid;place-items:center}
+.map:not(.fixed) .fault i:after{content:'×';font:700 1.15rem/1 var(--font-sans);color:#542912}
+.outcome{text-align:center;font-size:.92rem;font-weight:650;color:#ffcca7}
+.outcome p+p{color:#7df2d6}
+dl>div{display:grid;grid-template-columns:10rem 1fr;gap:1.1rem;padding:1rem 0;line-height:1.6;border-bottom:1px solid var(--line)}
+dt{font-weight:750}dd{color:var(--muted)}
+.sources{flex-wrap:wrap;font-size:.92rem;margin-top:1.2rem;gap:.9rem 1.4rem}.next{margin-left:auto}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr);gap:1rem}nav{grid-template-columns:repeat(2,minmax(0,1fr));position:static}nav a{padding:.75rem;font-size:.9rem}.next{margin-left:0}}
+@media(max-width:620px){dl>div{grid-template-columns:1fr;gap:.35rem}nav a :global(svg){display:none}nav a{font-size:.84rem;padding:.75rem .45rem;gap:.35rem}.point{font-size:.74rem}.device{width:2.6rem;height:2.6rem;border-radius:.75rem}.device :global(svg){width:21px}.wire{top:1.3rem}.controls button{padding:.4rem;font-size:.78rem}.map{margin-inline:-.4rem}}
+@media print{.layout,.case[hidden],.outcome p[hidden]{display:block!important}.case{break-before:page;border:none;padding:0}.case:first-child{break-before:auto}nav,.controls,.next,.route,footer{display:none!important}.map,.outcome,.outcome p{background:none!important;color:black!important;text-align:left;padding:0}}
+</style>
+<script is:inline>
+(() => {
+ const root=document.querySelector('[data-cases]');
+ const choices=[...root.querySelectorAll('[data-choose]')];
+ const cases=[...root.querySelectorAll('[data-case]')];
+ function toggle(map,index){
+  map.classList.toggle('fixed',index===1);
+  map.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  map.querySelectorAll('.outcome p').forEach((el,i)=>el.hidden=i!==index);
+ }
+ cases.forEach(article=>{
+  const map=article.querySelector('[data-map]');
+  map.querySelector('.controls').hidden=false;
+  map.querySelectorAll('button').forEach((el,i)=>el.addEventListener('click',()=>toggle(map,i)));
+  toggle(map,0);
+ });
+ function select(move){
+  let active=cases.findIndex(el=>location.hash==='#'+el.id);
+  if(active<0 && location.hash && choices.some(el=>el.hasAttribute('aria-current')))return;
+  if(active<0)active=0;
+  cases.forEach((el,i)=>{
+   el.hidden=i!==active;
+   if(i===active)choices[i].setAttribute('aria-current','step');
+   else choices[i].removeAttribute('aria-current');
+  });
+  if(move){
+   cases[active].focus({preventScroll:true});
+   const target=matchMedia('(max-width:850px)').matches ? root.querySelector('nav') : cases[active];
+   target.scrollIntoView({block:'start'});
+  }
+ }
+ select(cases.some(el=>location.hash==='#'+el.id));
+ window.addEventListener('hashchange',()=>select(true));
+})();
+</script>
