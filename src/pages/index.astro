@@ -31,7 +31,41 @@ const projects = [
     body: 'J’ai configuré Active Directory, DNS et DHCP derrière pfSense. Depuis Windows et Ubuntu, j’ai vérifié les paramètres reçus par DHCP puis la résolution des noms du domaine.',
     check: 'Sur Windows, j’ai contrôlé les stratégies appliquées avec gpresult. J’ai aussi conservé une copie des sauvegardes hors du serveur. La restauration en réseau isolé reste à tester.', anchor: 'vérifications', label: 'Comparer les tests des deux postes',
     tools: 'AD DS   ·   GPO   ·   pfSense' },
-].filter(project => realisations.some(r => r.id === project.id));
+  { id: 'installation-glpi-ubuntu', icon: Monitor, tag: 'Assistance · En binôme',
+    title: 'Quand clôturer un ticket GLPI ?',
+    body: 'Dans notre scénario, une utilisatrice signale une perte de connexion. Elle indique une urgence très haute. Il manque le nombre de postes concernés pour mesurer l’impact.',
+    check: 'Nous avons suivi les échanges jusqu’à la confirmation du retour de la connexion par la demandeuse. Le ticket résolu a quitté la liste des demandes en attente.',
+    anchor:'suivi-dune-demande', label:'Suivre les échanges', tools:'GLPI · Ubuntu · MariaDB' },
+  { id:'filtrage-squid', icon:ShieldCheck, tag:'Filtrage web · Laboratoire',
+    title:'Bloquer un domaine sans couper le Web',
+    body:'Une page inaccessible peut aussi signaler une panne du proxy. Pour différencier ces deux situations, j’ai testé des sites autorisés depuis le même poste.',
+    check:'Après application de la liste de domaines, Instagram était bloqué et les sites témoins restaient accessibles. Cette vérification porte sur les sites testés.',
+    anchor:'résultat', label:'Comparer les essais', tools:'Squid · ACL · HTTP' },
+  { id:'serveurs-reconditionnes-proxmox',icon:Server,tag:'Virtualisation · Formation',
+    title:'Donner une seconde vie à des serveurs',
+    body:'J’ai installé la mémoire et les disques avant de mettre en place Proxmox VE. L’interface centralise les machines virtuelles du laboratoire.',
+    check:'Depuis la console, je retrouve les VM Debian, Ubuntu et Kali Linux et leurs ressources. Pour le projet ATP en binôme, j’accède au laboratoire à distance avec OpenVPN.',
+    anchor:'pourquoi-jaime-travailler-avec-proxmox-ve',label:'Travailler à deux avec un VPN',tools:'Proxmox VE · OpenVPN' },
+  { id:'modelisation-packet-tracer-vlan',icon:Network,tag:'Réseau · Simulation',
+    title:'Séparer deux services par VLAN',
+    body:'Sur Packet Tracer, j’ai séparé les postes administratifs et techniques. Le routeur assure la communication entre les deux réseaux.',
+    check:'J’ai vérifié les adresses distribuées et la communication entre postes dans un même VLAN, puis entre les deux VLAN. Ces résultats viennent du simulateur.',
+    anchor:'vérifications',label:'Voir les contrôles réseau',tools:'Cisco · 802.1Q · DHCP' },
+  { id:'messagerie-openpgp',icon:Mail,tag:'Messagerie · Laboratoire',
+    title:'Vérifier un message signé et chiffré',
+    body:'Sur deux machines Debian, j’ai configuré Thunderbird pour deux correspondants et échangé leurs clés publiques.',
+    check:'À la réception, j’ai contrôlé le déchiffrement du message et la signature. Ces deux vérifications répondent à des questions différentes sur la confidentialité et l’origine du message.',
+    anchor:'résultat',label:'Voir le résultat dans Thunderbird',tools:'Debian · Thunderbird · OpenPGP' },
+];
+const views=[
+  {id:'selection',label:'Sélection',items:[0,1,2]},
+  {id:'support',label:'Support informatique',items:[3,0,4]},
+  {id:'infrastructure',label:'Infrastructure',items:[5,6,2]},
+  {id:'cyber',label:'Cybersécurité',items:[1,4,7]},
+];
+for(const project of projects){
+ if(!realisations.some(r=>r.id===project.id))throw Error('Missing featured project '+project.id);
+}
 const steps = [
   { name: 'Rsyslog', icon: Monitor, title: 'Collecter les événements',
     text: 'Sur Ubuntu, Rsyslog transmet les journaux du poste au serveur via Syslog UDP sur le port 1514.' },
@@ -76,6 +110,7 @@ const competences = [
         <div class="quick">
           <a href={'mailto:'+SITE.email}><Mail size={16} aria-hidden="true"/> M’écrire</a>
           {SITE.linkedin && <a href={SITE.linkedin.url} rel="me noopener">LinkedIn <ArrowUpRight size={15} aria-hidden="true"/></a>}
+          <a href={url('diagnostic/')}>Diagnostic interactif <ArrowRight size={15} aria-hidden="true"/></a>
           <a href={url('e5/')}>Jury BTS · E5 <ArrowRight size={15} aria-hidden="true"/></a>
         </div>
       </div>
@@ -102,8 +137,11 @@ const competences = [
       <div><p class="eyebrow">Projets à découvrir</p><h2 class="h2 mt-1.5" id="t-realisations">Du diagnostic à la supervision</h2></div>
       <a class="link inline-flex gap-2 items-center" href={url('realisations/')}><span>Toutes les réalisations</span> ({realisations.length}) <ArrowRight size={17} aria-hidden="true"/></a>
     </div>
-    <ul class="showcase">
-      {projects.map(p=><li class="card project">
+    <nav class="viewbar" data-viewbar hidden aria-label="Filtrer les projets par métier">
+      {views.map(v=><a id={v.id} href={'#'+v.id} aria-controls="featured" data-view={v.id} data-order={v.items.join(',')}>{v.label}</a>)}
+    </nav>
+    <ul class="showcase" id="featured" aria-live="polite">
+      {projects.map((p,i)=><li class="card project" data-project={i} hidden={i>2}>
         <div class="cap"><p.icon size={20} aria-hidden="true"/><span>{p.tag}</span></div>
         <h3><a href={url('realisations/'+p.id+'/')}>{p.title} <ArrowUpRight size={17} class="inline" aria-hidden="true"/></a></h3>
         <p class="muted">{p.body}</p>
@@ -112,6 +150,7 @@ const competences = [
           <p>{p.check}</p>
           <a class="link" href={url('realisations/'+p.id+'/#'+p.anchor)}>{p.label} <ArrowRight size={15} class="inline" aria-hidden="true"/></a>
         </details>
+        {i===0 && <a class="link inline-flex gap-1 items-center text-sm" href={url('diagnostic/#masque')}>Comparer avant et après <ArrowRight size={15} aria-hidden="true"/></a>}
         <div class="stack">{p.tools}</div>
       </li>)}
     </ul>
@@ -242,6 +281,24 @@ const competences = [
 </BaseLayout>
 
 <script>
+  const picker=document.querySelector<HTMLElement>('[data-viewbar]')!;
+  const links=[...picker.querySelectorAll<HTMLAnchorElement>('[data-view]')];
+  const cards=[...document.querySelectorAll<HTMLElement>('[data-project]')];
+  const list=document.getElementById('featured')!;
+  function selectRole(){
+    const match=links.find(a=>a.id===location.hash.slice(1));
+    if(!match && location.hash)return;
+    const link=match||links[0];
+    const indexes=link.dataset.order!.split(',').map(Number);
+    links.forEach(a=>a===link?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+    cards.forEach((card,i)=>{card.hidden=!indexes.includes(i)});
+    for(const i of indexes)list.append(cards[i]);
+    if(match)document.getElementById('t-realisations')?.scrollIntoView({block:'start'});
+  }
+  links[0].setAttribute('aria-current','true');
+  picker.hidden=false;
+  selectRole();
+  addEventListener('hashchange',selectRole);
   const nodes = document.querySelectorAll<HTMLButtonElement>('[data-log-step]');
   nodes.forEach(button => button.addEventListener('click', () => {
     for (const node of nodes) {
@@ -282,6 +339,13 @@ const competences = [
   .lab-link{margin-top:1.2rem;font-size:.9rem;font-weight:650;width:fit-content}
   .focus-projects{padding-top:3rem}
   #t-realisations{scroll-margin-top:7rem}
+  .viewbar{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.55rem}
+  .viewbar[hidden],.project[hidden]{display:none!important}
+  .viewbar a{display:flex;align-items:center;padding:.6rem 1rem;min-height:44px;border-radius:2rem;font-size:.92rem;font-weight:650;background:var(--bg-soft);border:1px solid var(--line);scroll-margin-top:5rem}
+  .viewbar a[aria-current]{background:var(--brand);border-color:transparent;color:var(--on-brand)}
+  .viewbar a:hover{border-color:var(--brand-2)}
+  @media(max-width:540px){.viewbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.viewbar a{padding:.55rem .4rem;justify-content:center;text-align:center;font-size:.825rem}}
+  @media print{.viewbar{display:none}}
   .showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.5rem 0 1rem}
   .project{height:100%;display:flex;flex-direction:column;gap:.9rem}
   .project details{border-radius:.7rem;background:var(--bg-soft);font-size:.9rem;line-height:1.55}
