@@ -8,10 +8,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && node bilingual.mjs",
+    "build": "astro check && astro build && node bilingual.mjs && node scripts/check-interactions.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "check:interactions": "node scripts/check-interactions.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
@@ -24,5 +25,8 @@
     "fast-xml-parser": "^5.11.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "ultrahtml": "1.7.0"
   }
 }
