@@ -68,6 +68,7 @@ const highlight = highlights.map(label => sommaire.find(h=>h.text===label)).find
           </nav>
         </details>}
         {highlight && <a class="btn btn-primary" href={'#'+highlight.slug}><ArrowDown size={16} aria-hidden="true"/><span>{highlight.text}</span></a>}
+        {entry.id==='deploiement-reseau-nouveau-batiment-justice' && <a class="btn btn-ghost" href={url('diagnostic/')}>Diagnostic interactif</a>}
         {rapport && <a class="btn btn-ghost" href={url(rapport)}><FileText size={16} aria-hidden="true"/> Rapport de stage (PDF)</a>}
         <a class="link" href="#competences-fiche">Compétences mobilisées</a>
         {parBloc.some(b => b.titre === BLOCS[0].titre.split(' — ')[0]) && <a class="link" href={url('e5/#matrice')}>Tableau E5</a>}
